@@ -1,0 +1,38 @@
+# macOS
+.DS_Store
+._*
+__MACOSX/
+
+# Xcode
+**/xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive
+*.ipa
+*.app
+*.dSYM
+*.dSYM.zip
+
+# SwiftPM
+.build/
+.swiftpm/
+Packages/
+
+# Python
+__pycache__/
+*.pyc
+
+# Secrets / signing
+.env
+.env.*
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+AuthKey_*.p8
+
+# CI artifacts
+screenshots/
+*.log
