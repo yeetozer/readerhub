@@ -205,9 +205,12 @@ jobs:
           if [[ "$PUBLISH_MODE" == pages ]]; then cp "$RUNNER_TEMP/publish/ReaderHub.ipa" docs/install/; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- docs/install
+          git add -- docs/install/manifest.plist
+          # *.ipa is gitignored repo-wide; force-add only this file.
+          if [[ "$PUBLISH_MODE" == pages ]]; then git add -f -- docs/install/ReaderHub.ipa; fi
           if git diff --cached --quiet; then echo 'Nothing changed'; exit 0; fi
           git commit -m "Publish Reader Hub Ad Hoc 2.1.5 (2) [run ${GITHUB_RUN_NUMBER}]" -- docs/install
+          if [[ "$PUBLISH_MODE" == pages ]]; then git ls-tree --name-only HEAD docs/install/ | grep -qx docs/install/ReaderHub.ipa; fi
           for i in 1 2 3 4 5; do
             if git push origin HEAD:main; then exit 0; fi
             sleep $((i * 5)); git pull --rebase origin main
