@@ -1,6 +1,6 @@
 # Store settings — Reader Hub: Comics & Books
 
-Platforms: iPad + Mac (Mac Catalyst). Copyright: **2026 Yigit Ozer**
+Platforms: iPad + Mac (Mac Catalyst). Copyright: **2026 Yiğit Özer**
 
 ## Categories
 - Primary: **Books**

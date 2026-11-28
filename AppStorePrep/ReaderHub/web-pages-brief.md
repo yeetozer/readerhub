@@ -6,7 +6,7 @@ For the web team: publish four pages (EN/TR privacy policy, EN/TR support). Repl
 
 # Reader Hub Privacy Policy
 Effective date: 28 November 2026
-Developer: Yigit Ozer
+Developer: Yiğit Özer
 
 Reader Hub: Comics & Books ("Reader Hub", "the app") is built to work without collecting your personal data. This policy explains what this means in practice.
 
@@ -75,7 +75,7 @@ Sorular için: {SUPPORT_EMAIL}
 ---
 
 # Reader Hub Support
-Developer: Yigit Ozer · Contact: {SUPPORT_EMAIL}
+Developer: Yiğit Özer · Contact: {SUPPORT_EMAIL}
 
 ## Getting started
 Use the switcher in the top-right corner to choose Comics, Manga, Books or Mix. Ten public-domain classics are already in Books mode, so you can start reading straight away.
