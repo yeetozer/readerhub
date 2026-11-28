@@ -14,11 +14,11 @@ Name: Reader Hub: Comics & Books (26/30 chars)
 ## What's New (80 chars)
 Reader Hub'ın ilk sürümü: çizgi roman, manga ve e-kitapların için tek kütüphane.
 
-## Description (1987/4000 chars)
+## Description (1937/4000 chars)
 Reader Hub; çizgi romanlarını, mangalarını ve e-kitaplarını iPad ve Mac'te tek bir kütüphanede bir araya getirir. Kendi dosyalarını ekle, aç ve okumaya başla. Hesap yok, reklam yok, takip yok.
 
 ÜÇ KÜTÜPHANE, TEK UYGULAMA
-Sağ üstteki seçiciden Çizgi Roman, Manga ve Kitap arasında geçiş yap ya da hepsini bir arada görmek için Karışık'ı seç. Her mod, kendine uygun okuma ayarlarıyla gelir.
+Sağ üstteki seçiciden Çizgi Roman, Manga ve Kitap arasında geçiş yap. Her mod, kendine uygun okuma ayarlarıyla gelir.
 
 ÇİZGİ ROMAN
 • CBZ, CBR, CB7, CBT, ZIP, RAR, 7z, TAR ve PDF dosyalarını açar
