@@ -150,18 +150,18 @@ struct SeriesDetailView: View {
                                     Text(parsed.issueNumber.map { "Issue #\(formatIssue($0))" } ?? "Part \(index + 1)")
                                         .font(.caption.bold())
                                         .foregroundStyle(.secondary)
-                                    Text(book.title)
+                                    Text(book.displayTitle)
                                         .font(.headline)
                                         .foregroundStyle(.primary)
                                         .lineLimit(2)
                                     HStack {
-                                        Text("\(book.progressPercent)%")
+                                        Text("\(book.displayProgressPercent)%")
                                         if let volume = parsed.volume { Text("• Vol. \(volume)") }
                                         if parsed.edition != .standard { Text("• \(parsed.edition.rawValue)") }
                                     }
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
-                                    ProgressView(value: book.progress)
+                                    ProgressView(value: book.displayProgress)
                                 }
                                 Spacer()
                                 Image(systemName: book.readingStatus == .completed ? "checkmark.circle.fill" : "chevron.right")
@@ -247,7 +247,7 @@ private struct StoryArcCreatorView: View {
                         } label: {
                             HStack {
                                 Image(systemName: selection.contains(book.id) ? "checkmark.circle.fill" : "circle")
-                                Text(book.title).foregroundStyle(.primary)
+                                Text(book.displayTitle).foregroundStyle(.primary)
                             }
                         }
                     }
@@ -300,8 +300,8 @@ struct StoryArcDetailView: View {
                                             .frame(width: 28, height: 28)
                                             .background(.quaternary, in: Circle())
                                         VStack(alignment: .leading) {
-                                            Text(book.title)
-                                            Text("\(book.progressPercent)% read")
+                                            Text(book.displayTitle)
+                                            Text("\(book.displayProgressPercent)% read")
                                                 .font(.caption)
                                                 .foregroundStyle(.secondary)
                                         }

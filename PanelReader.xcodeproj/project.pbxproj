@@ -13,6 +13,7 @@
 		199952777DDD89664E61B886 /* ComicArchiveFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8F22EB74AAE8578CF95482B /* ComicArchiveFormat.swift */; };
 		26F3DA0E14B242A2837FCE57 /* Stage7Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CAA808350E37563D3A7155B /* Stage7Views.swift */; };
 		2B290A8EFBEC63EEBF48A15E /* ComicInfoMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5765B246D711CEA451CC6E4A /* ComicInfoMetadata.swift */; };
+		1C9103C138D945703DAF0193 /* ReleasePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A5DD11EDB5687CE3CA87BB3 /* ReleasePresentation.swift */; };
 		3ABA2A0C2AA64A569D220E57 /* PDFAutoCropService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 066D0AC7466EA006937BA088 /* PDFAutoCropService.swift */; };
 		3F8E15BF22B98815B6B80FE5 /* PanelReaderWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = E6F3706BE1DA77A2B0A34626 /* PanelReaderWidgets.appex */; platformFilter = ios; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		45FE9A34B6EE647F4D371665 /* ComicArchiveService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC7C8E734A06EABA32D523A4 /* ComicArchiveService.swift */; };
@@ -120,6 +121,7 @@
 		3E1C0207D4C2C14EA17BDB1C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4BD81C8F6E86D59C8A3C2FF5 /* libbz2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libbz2.tbd; path = usr/lib/libbz2.tbd; sourceTree = SDKROOT; };
 		5765B246D711CEA451CC6E4A /* ComicInfoMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicInfoMetadata.swift; sourceTree = "<group>"; };
+		8A5DD11EDB5687CE3CA87BB3 /* ReleasePresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleasePresentation.swift; sourceTree = "<group>"; };
 		5EABE4833B96414958F868D8 /* ComicPortPlatform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComicPortPlatform.swift; sourceTree = "<group>"; };
 		6B9BCDCEA89750CFE9FEEC85 /* libxml2.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libxml2.tbd; path = usr/lib/libxml2.tbd; sourceTree = SDKROOT; };
 		7A8D1C7DD3012748477D0A68 /* ReaderArtifacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderArtifacts.swift; sourceTree = "<group>"; };
@@ -234,6 +236,7 @@
 				8EF1D9D0F0350C1412EDD4AF /* ComicPortCommands.swift */,
 				5EABE4833B96414958F868D8 /* ComicPortPlatform.swift */,
 				5765B246D711CEA451CC6E4A /* ComicInfoMetadata.swift */,
+				8A5DD11EDB5687CE3CA87BB3 /* ReleasePresentation.swift */,
 				DC7C8E734A06EABA32D523A4 /* ComicArchiveService.swift */,
 				B8F22EB74AAE8578CF95482B /* ComicArchiveFormat.swift */,
 				7B7F41536F75FE80FA2031D9 /* PanelDiskWriter.swift */,
@@ -428,6 +431,7 @@
 				F030F63B12FE1EE26AAD0091 /* ComicPortCommands.swift in Sources */,
 				EDF037750DC403F57B0A7BC9 /* ComicPortPlatform.swift in Sources */,
 				2B290A8EFBEC63EEBF48A15E /* ComicInfoMetadata.swift in Sources */,
+				1C9103C138D945703DAF0193 /* ReleasePresentation.swift in Sources */,
 				45FE9A34B6EE647F4D371665 /* ComicArchiveService.swift in Sources */,
 				199952777DDD89664E61B886 /* ComicArchiveFormat.swift in Sources */,
 				E1CC956FA616B53E48FDACCB /* PanelDiskWriter.swift in Sources */,

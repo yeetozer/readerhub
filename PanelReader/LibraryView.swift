@@ -341,9 +341,9 @@ private struct BookCard: View {
                 }
             }
 
-            Text(book.title).font(.headline).lineLimit(2)
+            Text(book.displayTitle).font(.headline).lineLimit(2)
             HStack {
-                Text("\(book.progressPercent)%")
+                Text("\(book.displayProgressPercent)%")
                 Spacer()
                 Label(book.readingStatus.rawValue, systemImage: book.readingStatus.systemImage)
                     .labelStyle(.iconOnly)
@@ -351,7 +351,7 @@ private struct BookCard: View {
             .font(.caption)
             .foregroundStyle(.secondary)
 
-            ProgressView(value: book.progress)
+            ProgressView(value: book.displayProgress)
 
             if book.rating > 0 {
                 HStack(spacing: 2) {
@@ -497,11 +497,11 @@ private struct SavedDataView: View {
             .opacity(book.fileAvailable ? 1 : 0.55)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(book.title).font(.headline).lineLimit(2)
+                Text(book.displayTitle).font(.headline).lineLimit(2)
                 Text(book.fileAvailable ? (book.isArchived ? "Archived · file on device" : "Removed from library · file on device") : "Not on device · reading data preserved")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("\(book.progressPercent)% read · ★ \(book.rating)/5")
+                Text("\(book.displayProgressPercent)% read · ★ \(book.rating)/5")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

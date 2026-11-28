@@ -1191,7 +1191,7 @@ private struct MangaHubHomeView: View {
                             VStack(alignment: .leading, spacing: 9) {
                                 Text(latest.lastReadAt == nil ? "SIRADAKİ CİLT" : "KALDIĞIN YERDEN").font(.caption.weight(.bold)).tracking(2).foregroundStyle(MangaHubStyle.accent)
                                 Text(SeriesService.info(for: latest).seriesTitle).font(.title2.bold()).lineLimit(2)
-                                Text("\(MangaHubLibrary.position(latest)) · Sayfa \(min(latest.pageCount, latest.currentPage + 1))/\(max(1, latest.pageCount))")
+                                Text("\(MangaHubLibrary.position(latest)) · Sayfa \(latest.displayCurrentPage)/\(max(1, latest.pageCount))")
                                     .font(.callout).foregroundStyle(.secondary)
                                 Label("Okumaya devam et", systemImage: "arrow.right").font(.headline).foregroundStyle(MangaHubStyle.accent)
                             }
@@ -2056,7 +2056,7 @@ private struct ReadingSummaryStrip: View {
 
             let total = books.reduce(0) { $0 + max(0, $1.pageCount) }
             let current = books.reduce(0) { partial, book in
-                partial + min(max(0, book.currentPage + 1), max(0, book.pageCount))
+                partial + Int((book.displayProgress * Double(max(0, book.pageCount))).rounded())
             }
             let progress = total == 0 ? 0 : min(1, Double(current) / Double(total))
             return (pages, seconds, week, progress)
@@ -2276,10 +2276,10 @@ private struct DashboardComicCard: View {
             }
 
             if showProgress {
-                Text("%\(book.progressPercent) okundu")
+                Text("%\(book.displayProgressPercent) okundu")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                ProgressView(value: book.progress)
+                ProgressView(value: book.displayProgress)
                     .tint(accentColor)
                     .frame(width: width)
             }
@@ -2309,11 +2309,11 @@ private struct DashboardMiniComicCard: View {
                 DashboardCover(book: book)
                     .aspectRatio(0.67, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
-                Text(book.title)
+                Text(book.displayTitle)
                     .font(.caption.bold())
                     .foregroundStyle(.white)
                     .lineLimit(2)
-                Text("%\(book.progressPercent)")
+                Text("%\(book.displayProgressPercent)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -2959,10 +2959,10 @@ private struct DashboardSavedView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                     .opacity(book.fileAvailable ? 1 : 0.48)
                                 VStack(alignment: .leading, spacing: 5) {
-                                    Text(book.title).font(.headline)
+                                    Text(book.displayTitle).font(.headline)
                                     Text(book.fileAvailable ? (book.isArchived ? "Arşivlendi" : "Kütüphane dışında") : "Cihazda değil")
                                         .font(.caption).foregroundStyle(.secondary)
-                                    Text("%\(book.progressPercent) • \(book.readingStatus.rawValue)")
+                                    Text("%\(book.displayProgressPercent) • \(book.readingStatus.rawValue)")
                                         .font(.caption2).foregroundStyle(.tertiary)
                                 }
                                 Spacer()
@@ -4403,7 +4403,7 @@ private struct ComicQuickPreviewView: View {
                         .frame(width: 230, height: 350)
 
                         VStack(alignment: .leading, spacing: 12) {
-                            Text(book.title)
+                            Text(book.displayTitle)
                                 .font(.largeTitle.bold())
 
                             Label(
@@ -4412,11 +4412,11 @@ private struct ComicQuickPreviewView: View {
                             )
 
                             Label(
-                                "\(book.progressPercent)% read",
+                                "\(book.displayProgressPercent)% read",
                                 systemImage: "chart.line.uptrend.xyaxis"
                             )
 
-                            ProgressView(value: book.progress)
+                            ProgressView(value: book.displayProgress)
 
                             if let info = store.loadOfflineInfo(
                                 bookID: book.id
@@ -5370,7 +5370,7 @@ private struct ComicHubIssueCard: View {
     let book: ComicBook
     @State private var showQuickPreview = false
     var onOpen: ((ComicBook) -> Void)? = nil
-    private var progress: Double { book.readingStatus == .completed ? 1 : max(0, min(1, book.progress)) }
+    private var progress: Double { book.readingStatus == .completed ? 1 : max(0, min(1, book.displayProgress)) }
     private var statusColor: Color { book.readingStatus == .completed ? .mint : (book.readingStatus == .reading ? ComicHubPalette.red : ComicHubPalette.blue) }
     private var issueLabel: String {
         let parsed = SeriesService.info(for: book)

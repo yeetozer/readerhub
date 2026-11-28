@@ -52,7 +52,7 @@ struct BookDetailView: View {
                 }
                 .bookHubSurface(when: book.contentKind == .book)
                 .comicHubSurface(when: book.contentKind == .comic && store.activeReaderProfile == .comics)
-                .navigationTitle(book.title)
+                .navigationTitle(book.displayTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .task { loadCachedInfo(book) }
             } else {
@@ -125,10 +125,10 @@ struct BookDetailView: View {
             .shadow(radius: 8, y: 4)
 
             VStack(alignment: .leading, spacing: 12) {
-                Text(book.title).font(.largeTitle.bold())
+                Text(book.displayTitle).font(.largeTitle.bold())
                 Label(book.contentKind == .book ? "\(book.pageCount) \(book.type == .epub ? "bölüm" : "sayfa")" : "\(book.pageCount) pages", systemImage: "book.pages")
-                Label(book.contentKind == .book ? "%\(book.progressPercent) okundu · \(book.type == .epub ? "bölüm" : "sayfa") \(min(book.currentPage + 1, max(1, book.pageCount)))/\(book.pageCount)" : "\(book.progressPercent)% read · page \(min(book.currentPage + 1, max(1, book.pageCount)))/\(book.pageCount)", systemImage: "chart.line.uptrend.xyaxis")
-                ProgressView(value: book.progress).frame(maxWidth: 320)
+                Label(book.contentKind == .book ? "%\(book.displayProgressPercent) okundu · \(book.type == .epub ? "bölüm" : "sayfa") \(book.displayCurrentPage)/\(book.pageCount)" : "\(book.displayProgressPercent)% read · page \(book.displayCurrentPage)/\(book.pageCount)", systemImage: "chart.line.uptrend.xyaxis")
+                ProgressView(value: book.displayProgress).frame(maxWidth: 320)
                 if let date = book.lastReadAt { Label { Text(book.contentKind == .book ? "Son okuma: " : "Last read ") + Text(date, style: .relative) } icon: { Image(systemName: "clock") } }
                 Spacer(minLength: 0)
             }

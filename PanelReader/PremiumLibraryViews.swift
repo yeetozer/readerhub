@@ -108,10 +108,10 @@ private struct ContinueCard: View {
                 HStack(spacing: 18) {
                     ComicCover(book: book).frame(width: 110, height: 165).clipShape(RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(book.title).font(.title3.bold()).foregroundStyle(.primary).lineLimit(2)
-                        Text("\(book.progressPercent)% read • page \(min(book.currentPage + 1, max(1, book.pageCount))) of \(book.pageCount)")
+                        Text(book.displayTitle).font(.title3.bold()).foregroundStyle(.primary).lineLimit(2)
+                        Text("\(book.displayProgressPercent)% read • page \(book.displayCurrentPage) of \(book.pageCount)")
                             .foregroundStyle(.secondary)
-                        ProgressView(value: book.progress).frame(maxWidth: 320)
+                        ProgressView(value: book.displayProgress).frame(maxWidth: 320)
                         Label("Resume", systemImage: "play.fill").font(.headline).foregroundStyle(.primary)
                     }
                     Spacer()
@@ -165,10 +165,10 @@ private struct PremiumBookCard: View {
                 ComicCover(book: book).aspectRatio(2/3, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 14)).shadow(radius: 4, y: 2)
                 if book.favorite { Image(systemName: "heart.fill").foregroundStyle(.white).padding(8).background(.black.opacity(0.55), in: Circle()).padding(8) }
             }
-            Text(book.title).font(.headline).foregroundStyle(.primary).lineLimit(2)
-            HStack { Text("\(book.progressPercent)%"); Spacer(); Image(systemName: book.readingStatus.systemImage) }
+            Text(book.displayTitle).font(.headline).foregroundStyle(.primary).lineLimit(2)
+            HStack { Text("\(book.displayProgressPercent)%"); Spacer(); Image(systemName: book.readingStatus.systemImage) }
                 .font(.caption).foregroundStyle(.secondary)
-            ProgressView(value: book.progress)
+            ProgressView(value: book.displayProgress)
             if book.rating > 0 {
                 HStack(spacing: 2) { ForEach(1...5, id: \.self) { n in Image(systemName: n <= book.rating ? "star.fill" : "star") } }
                     .font(.caption2).foregroundStyle(.secondary)
