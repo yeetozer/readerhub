@@ -345,7 +345,7 @@ private struct BookCard: View {
             HStack {
                 Text("\(book.displayProgressPercent)%")
                 Spacer()
-                Label(book.readingStatus.rawValue, systemImage: book.readingStatus.systemImage)
+                Label(book.readingStatus.localizedName, systemImage: book.readingStatus.systemImage)
                     .labelStyle(.iconOnly)
             }
             .font(.caption)
@@ -383,7 +383,7 @@ private struct BookContextModifier: ViewModifier {
                 Menu("Collection") {
                     ForEach(ReadingStatus.allCases) { status in
                         Button { store.setStatus(id: book.id, status: status) } label: {
-                            Label(status.rawValue, systemImage: status.systemImage)
+                            Label(status.localizedName, systemImage: status.systemImage)
                         }
                     }
                 }

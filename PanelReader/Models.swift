@@ -784,3 +784,90 @@ struct BookHubMilestones {
         completedCollections = collections.filter { !$0.bookIDs.isEmpty && $0.bookIDs.isSubset(of: ids) }.count
     }
 }
+
+// MARK: - Localized display names for persisted enums (rawValues stay stable identifiers)
+
+extension ReadingStatus {
+    var localizedName: String { label(forBooks: false) }
+}
+
+extension ReaderTheme {
+    var localizedName: String {
+        switch self {
+        case .normal: return String(localized: "Normal")
+        case .night: return String(localized: "Night")
+        case .sepia: return String(localized: "Sepia")
+        }
+    }
+}
+
+extension ComicPortReaderProfile {
+    var localizedName: String {
+        switch self {
+        case .comics: return String(localized: "Comics")
+        case .manga: return String(localized: "Manga")
+        case .books: return String(localized: "Books")
+        case .mix: return String(localized: "Mix")
+        }
+    }
+}
+
+extension ComicPortContentKind {
+    var localizedName: String {
+        switch self {
+        case .comic: return String(localized: "Comic")
+        case .manga: return String(localized: "Manga")
+        case .book: return String(localized: "Book")
+        }
+    }
+}
+
+extension ComicPortSmartFormat {
+    var localizedName: String {
+        switch self {
+        case .any: return String(localized: "Any")
+        case .pdf: return String(localized: "PDF")
+        case .archive: return String(localized: "Archive")
+        }
+    }
+}
+
+extension ComicPortBuiltInCollection {
+    var localizedName: String {
+        switch self {
+        case .unread: return String(localized: "Unread")
+        case .inProgress: return String(localized: "In Progress")
+        case .completed: return String(localized: "Completed")
+        case .favorites: return String(localized: "Favorites")
+        case .highlyRated: return String(localized: "4–5 Stars")
+        case .manga: return String(localized: "Manga / RTL")
+        case .recent: return String(localized: "Added in Last 30 Days")
+        case .longReads: return String(localized: "Long Reads")
+        case .pdf: return String(localized: "PDF")
+        case .archives: return String(localized: "Archives")
+        case .missing: return String(localized: "Missing Files")
+        }
+    }
+}
+
+extension ComicEdition {
+    var localizedName: String {
+        switch self {
+        case .standard: return String(localized: "Standard")
+        case .omnibus: return String(localized: "Omnibus")
+        case .deluxe: return String(localized: "Deluxe")
+        case .absolute: return String(localized: "Absolute")
+        case .complete: return String(localized: "Complete")
+        case .collection: return String(localized: "Collection")
+        }
+    }
+}
+
+extension ComicMetadataAuthority {
+    var localizedName: String {
+        switch self {
+        case .verified: return String(localized: "Verified")
+        case .inferred: return String(localized: "Inferred")
+        }
+    }
+}

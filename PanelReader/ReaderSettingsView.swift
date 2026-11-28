@@ -119,7 +119,7 @@ struct ReaderSettingsView: View {
                 Section("Appearance") {
                     Picker("Theme", selection: binding(\.theme)) {
                         ForEach(ReaderTheme.allCases) { option in
-                            Label(LocalizedStringKey(option.rawValue), systemImage: option.systemImage).tag(option)
+                            Label(option.localizedName, systemImage: option.systemImage).tag(option)
                         }
                     }
                 }

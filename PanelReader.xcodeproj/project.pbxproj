@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA10C0000000000000000002 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA10C0000000000000000001 /* Localizable.xcstrings */; };
+		AA10C0000000000000000004 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA10C0000000000000000003 /* AppShortcuts.xcstrings */; };
+		AA10C0000000000000000006 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA10C0000000000000000005 /* Localizable.xcstrings */; };
+		AA10C0000000000000000008 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA10C0000000000000000007 /* AppLanguage.swift */; };
         BC2600010000000000000001 /* BundledClassics.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC2600010000000000000002; };
         BC2600010000000000000003 /* BundledClassics in Resources */ = {isa = PBXBuildFile; fileRef = BC2600010000000000000004; };
 		082691439785613EB5E62A56 /* GuidedPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F6D62694B46569193A1A28C /* GuidedPanelView.swift */; };
@@ -105,6 +109,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		AA10C0000000000000000001 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AA10C0000000000000000003 /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
+		AA10C0000000000000000005 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		AA10C0000000000000000007 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
         BC2600010000000000000002 /* BundledClassics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledClassics.swift; sourceTree = "<group>"; };
         BC2600010000000000000004 /* BundledClassics */ = {isa = PBXFileReference; lastKnownFileType = folder; path = BundledClassics; sourceTree = "<group>"; };
 		066D0AC7466EA006937BA088 /* PDFAutoCropService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFAutoCropService.swift; sourceTree = "<group>"; };
@@ -211,6 +219,7 @@
 			children = (
 				8D9116BB450537A26BDC7F7F /* PanelReaderWidgets.swift */,
 				3E1C0207D4C2C14EA17BDB1C /* Info.plist */,
+				AA10C0000000000000000005 /* Localizable.xcstrings */,
 			);
 			path = PanelReaderWidgets;
 			sourceTree = "<group>";
@@ -273,6 +282,9 @@
 				8934F5D57615551B60E86BC9 /* CharacterLibraryService.swift */,
 				ACB169FB3F5FCF35A1702179 /* PremiumLibraryViews.swift */,
 				A0000000000000000000020 /* PanelReaderApp.swift */,
+				AA10C0000000000000000007 /* AppLanguage.swift */,
+				AA10C0000000000000000001 /* Localizable.xcstrings */,
+				AA10C0000000000000000003 /* AppShortcuts.xcstrings */,
 				A0000000000000000000021 /* Models.swift */,
 				ED1000000000000000000011 /* BookLookupView.swift */,
 				ED1000000000000000000001 /* BookLookupService.swift */,
@@ -378,6 +390,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				tr,
 				Base,
 			);
 			mainGroup = A00000000000000000000002;
@@ -399,6 +412,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA10C0000000000000000006 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -407,6 +421,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				C01903000000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+				AA10C0000000000000000002 /* Localizable.xcstrings in Resources */,
+				AA10C0000000000000000004 /* AppShortcuts.xcstrings in Resources */,
                 BC2600010000000000000003 /* BundledClassics in Resources */,
 				A000000000000000000000080 /* Assets.xcassets in Resources */,
 				A0000000000000000000081 /* LocalComicDatabase.json in Resources */,
@@ -468,6 +484,7 @@
 				AB802865304B49015E86EB4F /* CharacterLibraryService.swift in Sources */,
 				C1B5DB53F3028A5E12BD2C15 /* PremiumLibraryViews.swift in Sources */,
 				A0000000000000000000050 /* PanelReaderApp.swift in Sources */,
+				AA10C0000000000000000008 /* AppLanguage.swift in Sources */,
 				A0000000000000000000051 /* Models.swift in Sources */,
 				ED1000000000000000000012 /* BookLookupView.swift in Sources */,
 				ED1000000000000000000002 /* BookLookupService.swift in Sources */,
@@ -509,7 +526,7 @@
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PanelReaderWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -530,7 +547,7 @@
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PanelReaderWidgets/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -585,7 +602,7 @@
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PanelReader/Info.plist;
@@ -609,7 +626,7 @@
 				"EXCLUDED_ARCHS[sdk=macosx*]" = x86_64;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PanelReader/Info.plist;
@@ -663,8 +680,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/okferret/libArchive.git";
 			requirement = {
-				branch = main;
-				kind = branch;
+				kind = revision;
+				revision = b84d41ea6ecd1ab0b0cec6d60baa806808589cd5;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

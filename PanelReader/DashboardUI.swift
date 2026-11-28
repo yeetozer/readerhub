@@ -606,7 +606,7 @@ private struct DashboardTopBar: View {
                 TextField(
                     store.activeReaderProfile == .mix
                         ? String(localized: "Search entire library…")
-                        : String(localized: "Search in \(store.activeReaderProfile.rawValue)…"),
+                        : String(localized: "Search in \(store.activeReaderProfile.localizedName)…"),
                     text: $searchText
                 )
                     .textFieldStyle(.plain)
@@ -663,7 +663,7 @@ private struct DashboardTopBar: View {
                 ) {
                     ForEach(ComicPortReaderProfile.availableProfiles) { profile in
                         Label(
-                            profile.rawValue,
+                            profile.localizedName,
                             systemImage: profile.systemImage
                         )
                         .tag(profile)
@@ -679,7 +679,7 @@ private struct DashboardTopBar: View {
                         Text(
                             store.activeReaderProfile == .mix
                                 ? String(localized: "Mix")
-                                : store.activeReaderProfile.rawValue
+                                : store.activeReaderProfile.localizedName
                         )
                         .font(.subheadline.weight(.semibold))
 
@@ -781,7 +781,7 @@ private struct DashboardContent: View {
                     if store.activeReaderProfile == .manga {
                         MangaHubHomeView(selection: $selection, searchText: $searchText, libraryOnly: true)
                     } else {
-                    DashboardBookCollectionView(title: store.activeReaderProfile == .comics ? String(localized: "My Library") : (store.activeReaderProfile == .mix ? String(localized: "Mix Library") : store.activeReaderProfile.rawValue), books: store.profileLibraryBooks, showsQuickFilters: true)
+                    DashboardBookCollectionView(title: store.activeReaderProfile == .comics ? String(localized: "My Library") : (store.activeReaderProfile == .mix ? String(localized: "Mix Library") : store.activeReaderProfile.localizedName), books: store.profileLibraryBooks, showsQuickFilters: true)
                     }
                 case .reading:
                     DashboardBookCollectionView(title: String(localized: "Reading"), books: store.profileBooks(with: .reading))
@@ -885,7 +885,7 @@ private struct DashboardHomeView: View {
                         Text(
                             store.activeReaderProfile == .mix
                                 ? String(localized: "Mix Library")
-                                : store.activeReaderProfile.rawValue
+                                : store.activeReaderProfile.localizedName
                         )
                         .font(.headline)
 
@@ -1369,13 +1369,13 @@ private struct MangaHubHomeView: View {
             HStack(spacing: 8) {
                 ForEach(MangaHubSeriesFilter.allCases) { option in
                     Button { filter = option } label: {
-                        Text(option.rawValue).font(.callout.weight(.semibold)).fixedSize()
+                        Text(option.title).font(.callout.weight(.semibold)).fixedSize()
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .foregroundStyle(filter == option ? MangaHubStyle.ink : Color.white.opacity(0.8))
                             .background(filter == option ? MangaHubStyle.accent : MangaHubStyle.surface, in: Capsule())
                     }.buttonStyle(.plain)
                     .accessibilityAddTraits(filter == option ? .isSelected : [])
-                    .accessibilityLabel(String(localized: "Series filter: \(option.rawValue)"))
+                    .accessibilityLabel(String(localized: "Series filter: \(option.title)"))
                 }
             }
         }
@@ -1740,7 +1740,7 @@ private struct MangaHubSeriesView: View {
                     }
                 }
                 Spacer()
-                if let first = volumes.first { Text(store.readerSettings(for: first.id).mangaReadingStyle.rawValue).font(.caption).foregroundStyle(.secondary) }
+                if let first = volumes.first { Text(store.readerSettings(for: first.id).mangaReadingStyle.localizedName).font(.caption).foregroundStyle(.secondary) }
             }.padding(.horizontal, 24).padding(.bottom, 10)
             let missing = MangaHubLibrary.missingVolumes(in: volumes)
             if !missing.isEmpty {
@@ -1845,7 +1845,7 @@ private struct BookHubHomeView: View {
                     Spacer()
                     Button("Close") { selectedReview = nil }
                 }.padding()
-                DashboardBookCollectionView(title: field.rawValue, books: store.profileLibraryBooks.filter { field.needsReview($0) }, emptyMessage: String(localized: "No books to review for this field."))
+                DashboardBookCollectionView(title: field.title, books: store.profileLibraryBooks.filter { field.needsReview($0) }, emptyMessage: String(localized: "No books to review for this field."))
             }.bookHubSurface()
             #if targetEnvironment(macCatalyst)
             .frame(minWidth: 600, minHeight: 620)
@@ -1914,7 +1914,7 @@ private struct BookHubHomeView: View {
                 let count = books.filter { field.needsReview($0) }.count
                 Button { selectedReview = field } label: {
                     HStack {
-                        Text(field.rawValue)
+                        Text(field.title)
                         Spacer()
                         Text("\(count) books").monospacedDigit()
                         Image(systemName: "chevron.right")
@@ -2254,7 +2254,7 @@ private struct DashboardComicCard: View {
                     } label: {
                         HStack {
                             Label(
-                                kind.rawValue,
+                                kind.localizedName,
                                 systemImage: kind.systemImage
                             )
 
@@ -2271,7 +2271,7 @@ private struct DashboardComicCard: View {
                     Button {
                         store.setStatus(id: book.id, status: status)
                     } label: {
-                        Label(status.rawValue, systemImage: status.systemImage)
+                        Label(status.localizedName, systemImage: status.systemImage)
                     }
                 }
             }
@@ -2795,7 +2795,7 @@ private struct DashboardBookCollectionView: View {
                             HStack {
                                 Text("Sort").foregroundStyle(.secondary)
                                 Picker("Sort", selection: $bookSortRaw) {
-                                    ForEach(BookLibrarySort.allCases) { sort in Text(sort.rawValue).tag(sort.rawValue) }
+                                    ForEach(BookLibrarySort.allCases) { sort in Text(sort.title).tag(sort.rawValue) }
                                 }.pickerStyle(.menu)
                                 Spacer()
                             }.padding(.horizontal, 20)
@@ -2996,7 +2996,7 @@ private struct DashboardSavedView: View {
                                     Text(book.displayTitle).font(.headline)
                                     Text(book.fileAvailable ? (book.isArchived ? String(localized: "Archived") : String(localized: "Not in library")) : String(localized: "Not on device"))
                                         .font(.caption).foregroundStyle(.secondary)
-                                    Text("\(book.displayProgressPercent)% • \(book.readingStatus.rawValue)")
+                                    Text("\(book.displayProgressPercent)% • \(book.readingStatus.localizedName)")
                                         .font(.caption2).foregroundStyle(.tertiary)
                                 }
                                 Spacer()
@@ -3155,17 +3155,34 @@ private struct DashboardSettingsView: View {
                         .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
 
+                AppLanguageSettingsSection().comicHubRowSurface()
+
                 Section("About") {
                     LabeledContent("Platform", value: ComicPortPlatform.displayName)
                     LabeledContent("Codebase", value: ComicPortPlatform.sharedCodebaseMessage)
-                    LabeledContent("Version", value: String(localized: "2.3 · Stage 21.1 · Book Hub Foundation"))
+                    LabeledContent("Version", value: Self.appVersionString)
                     LabeledContent("Achievements", value: "\(AchievementCatalog.all.count)")
                     LabeledContent("Local catalog", value: "\(LocalComicDatabase.records.count) records")
+                    NavigationLink {
+                        AcknowledgementsView()
+                    } label: {
+                        Label("Acknowledgements", systemImage: "doc.text")
+                    }
+                    Text("Reader Hub is not affiliated with or endorsed by any publisher. Trademarks belong to their owners.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
             }
             .scrollContentBackground(.hidden)
             .comicHubSurface().navigationTitle("Settings")
         }
+    }
+
+    private static var appVersionString: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }
 
@@ -3801,12 +3818,12 @@ private struct ComicPortSmartCollectionsView: View {
 
                             NavigationLink {
                                 DashboardBookCollectionView(
-                                    title: collection.rawValue,
+                                    title: collection.localizedName,
                                     books: books
                                 )
                             } label: {
                                 smartCollectionCard(
-                                    title: collection.rawValue,
+                                    title: collection.localizedName,
                                     subtitle: String(localized: "\(books.count) comics"),
                                     icon: collection.systemImage,
                                     emphasized: false
@@ -3982,7 +3999,7 @@ private struct ComicPortCreateSmartCollectionView: View {
                     ) {
                         Text("Any").tag("Any")
                         ForEach(ReadingStatus.allCases) { option in
-                            Text(option.rawValue)
+                            Text(option.localizedName)
                                 .tag(option.rawValue)
                         }
                     }
@@ -4004,7 +4021,7 @@ private struct ComicPortCreateSmartCollectionView: View {
                     Picker("Format", selection: $format) {
                         ForEach(ComicPortSmartFormat.allCases) {
                             option in
-                            Text(option.rawValue).tag(option)
+                            Text(option.localizedName).tag(option)
                         }
                     }
 
@@ -5428,7 +5445,7 @@ private struct ComicHubIssueCard: View {
             }
             Menu("Content type") {
                 ForEach(ComicPortContentKind.allCases) { kind in
-                    Button(kind.rawValue, systemImage: kind.systemImage) { store.setContentKind(id: book.id, kind: kind) }
+                    Button(kind.localizedName, systemImage: kind.systemImage) { store.setContentKind(id: book.id, kind: kind) }
                 }
             }
             NavigationLink("Edit cover and details") { BookDetailView(bookID: book.id) }

@@ -6,7 +6,6 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/okferret/libArchive.git",
       "state" : {
-        "branch" : "main",
         "revision" : "b84d41ea6ecd1ab0b0cec6d60baa806808589cd5"
       }
     }

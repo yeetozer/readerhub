@@ -546,7 +546,7 @@ struct ReaderView: View {
                         store.persistReaderSettings(bookID: book.id)
                         revealControls(bookID: book.id)
                     } label: {
-                        Label(theme.rawValue, systemImage: theme.systemImage)
+                        Label(theme.localizedName, systemImage: theme.systemImage)
                     }
                 }
             } label: {
@@ -861,7 +861,7 @@ struct ReaderView: View {
 
                 if settings.enhancePreset != .off {
                     Label(
-                        settings.enhancePreset.rawValue,
+                        settings.enhancePreset.localizedName,
                         systemImage: "sparkles"
                     )
                     .foregroundStyle(.secondary)

@@ -126,7 +126,7 @@ struct SeriesDetailView: View {
                 if !series.editions.isEmpty {
                     HStack {
                         ForEach(Array(series.editions).sorted { $0.rawValue < $1.rawValue }) { edition in
-                            Text(edition.rawValue)
+                            Text(edition.localizedName)
                                 .font(.caption.bold())
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 5)
@@ -157,7 +157,7 @@ struct SeriesDetailView: View {
                                     HStack {
                                         Text("\(book.displayProgressPercent)%")
                                         if let volume = parsed.volume { Text("• Vol. \(volume)") }
-                                        if parsed.edition != .standard { Text("• \(parsed.edition.rawValue)") }
+                                        if parsed.edition != .standard { Text(verbatim: "• \(parsed.edition.localizedName)") }
                                     }
                                     .font(.caption)
                                     .foregroundStyle(.secondary)

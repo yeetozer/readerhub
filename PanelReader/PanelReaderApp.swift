@@ -23,6 +23,7 @@ struct PanelReaderApp: App {
                 .environmentObject(theme)
                 .environment(\.panelAccentColor, theme.accentColor)
                 .tint(theme.accentColor)
+                .readerHubAppLanguage()
         }
         .commands {
             ComicPortCommands(store: store)

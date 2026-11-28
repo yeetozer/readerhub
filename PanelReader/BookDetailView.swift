@@ -198,7 +198,7 @@ struct BookDetailView: View {
                     LabeledContent("Issue", value: "#\(issue.rounded() == issue ? String(Int(issue)) : String(issue))")
                 }
                 if let volume = parsed.volume { LabeledContent("Volume", value: String(volume)) }
-                if parsed.edition != .standard { LabeledContent("Edition", value: parsed.edition.rawValue) }
+                if parsed.edition != .standard { LabeledContent("Edition", value: parsed.edition.localizedName) }
 
                 HStack {
                     if let previous = store.previousIssue(before: book.id) {
@@ -333,7 +333,7 @@ struct BookDetailView: View {
                             .font(.caption2.bold()).padding(6)
                             .background(.orange.opacity(0.16), in: Capsule())
                     } else if let authority = info.metadataAuthority {
-                        Text(authority.rawValue)
+                        Text(authority.localizedName)
                             .font(.caption2.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
