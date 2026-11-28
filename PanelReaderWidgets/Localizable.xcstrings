@@ -1,0 +1,292 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A quick shortcut into your Reader Hub library." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reader Hub kütüphanene hızlı bir kısayol."
+          }
+        }
+      }
+    },
+    "A quick shortcut to your daily reading goal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Günlük okuma hedefine hızlı bir kısayol."
+          }
+        }
+      }
+    },
+    "Batman Comic Anniversary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batman Çizgi Roman Yıldönümü"
+          }
+        }
+      }
+    },
+    "Batman Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batman Günü"
+          }
+        }
+      }
+    },
+    "COMIC CALENDAR" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÇİZGİ ROMAN TAKVİMİ"
+          }
+        }
+      }
+    },
+    "Check today’s reading goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü okuma hedefini kontrol et"
+          }
+        }
+      }
+    },
+    "Comic Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çizgi Roman Günü"
+          }
+        }
+      }
+    },
+    "DAILY GOAL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GÜNLÜK HEDEF"
+          }
+        }
+      }
+    },
+    "Free Comic Book Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz Çizgi Roman Günü"
+          }
+        }
+      }
+    },
+    "IN %lld DAYS" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld GÜN SONRA"
+          }
+        }
+      }
+    },
+    "Jump back into your library" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kütüphanene geri dön"
+          }
+        }
+      }
+    },
+    "National Comic Book Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulusal Çizgi Roman Günü"
+          }
+        }
+      }
+    },
+    "Open Reader Hub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reader Hub’ı Aç"
+          }
+        }
+      }
+    },
+    "Opens goal and stats in the app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedef ve istatistikleri uygulamada açar"
+          }
+        }
+      }
+    },
+    "READ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OKU"
+          }
+        }
+      }
+    },
+    "Read Comics in Public Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkesin Önünde Çizgi Roman Okuma Günü"
+          }
+        }
+      }
+    },
+    "Reader Hub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reader Hub"
+          }
+        }
+      }
+    },
+    "Reading Goal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okuma Hedefi"
+          }
+        }
+      }
+    },
+    "See upcoming comic days in Reader Hub" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan çizgi roman günlerini Reader Hub’da gör"
+          }
+        }
+      }
+    },
+    "Shows the next upcoming comic day." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaklaşan bir sonraki çizgi roman gününü gösterir."
+          }
+        }
+      }
+    },
+    "Spider-Man Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spider-Man Günü"
+          }
+        }
+      }
+    },
+    "Stan Lee Birthday" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stan Lee’nin Doğum Günü"
+          }
+        }
+      }
+    },
+    "Superman Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superman Günü"
+          }
+        }
+      }
+    },
+    "TODAY" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BUGÜN"
+          }
+        }
+      }
+    },
+    "Wonder Woman Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wonder Woman Günü"
+          }
+        }
+      }
+    },
+    "X-Men Day" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X-Men Günü"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -19,8 +19,8 @@ struct AchievementsView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 18) {
-                    Picker("Başarım türü", selection: $domain) {
-                        ForEach(AchievementDomain.allCases) { Text($0.rawValue).tag($0) }
+                    Picker("Achievement type", selection: $domain) {
+                        ForEach(AchievementDomain.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     profileCard
@@ -35,7 +35,7 @@ struct AchievementsView: View {
             }
             .bookHubSurface(when: domain == .books)
             .comicHubSurface(when: domain == .comics && store.activeReaderProfile == .comics)
-            .navigationTitle("Başarımlar")
+            .navigationTitle("Achievements")
         }
         .onAppear {
             domain = store.activeReaderProfile == .books ? .books : .comics
@@ -48,7 +48,7 @@ struct AchievementsView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("SEVİYE \(store.achievementProfile.level)").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text("LEVEL \(store.achievementProfile.level)").font(.caption.bold()).foregroundStyle(.secondary)
                     Text("\(store.achievementProfile.totalXP) XP").font(.largeTitle.bold())
                 }
                 Spacer()
@@ -59,9 +59,9 @@ struct AchievementsView: View {
                 .frame(width: 72, height: 72)
             }
             ProgressView(value: Double(store.achievementProfile.xpIntoLevel), total: Double(store.achievementProfile.xpForNextLevel))
-            Text("\(domainDefinitions.filter { store.achievementProfile.unlockedIDs.contains($0.id) }.count) / \(domainDefinitions.count) \(domain == .books ? "kitap" : "çizgi roman") başarımı kazanıldı")
+            Text(domain == .books ? String(localized: "\(domainDefinitions.filter { store.achievementProfile.unlockedIDs.contains($0.id) }.count) / \(domainDefinitions.count) book achievements earned") : String(localized: "\(domainDefinitions.filter { store.achievementProfile.unlockedIDs.contains($0.id) }.count) / \(domainDefinitions.count) comic achievements earned"))
                 .font(.subheadline).foregroundStyle(.secondary)
-            Text("Seviye ve XP tüm başarımların toplamıdır.").font(.caption).foregroundStyle(.secondary)
+            Text("Level and XP are the total across all achievements.").font(.caption).foregroundStyle(.secondary)
         }
         .padding(18)
         .background {
@@ -74,7 +74,7 @@ struct AchievementsView: View {
     private var categoryPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack {
-                Button("Tümü") { category = nil }
+                Button("All") { category = nil }
                     .buttonStyle(.borderedProminent)
                     .tint(category == nil ? .accentColor : .gray.opacity(0.35))
                 ForEach(AchievementCategory.allCases.filter { item in domainDefinitions.contains { $0.category == item } }) { item in
@@ -114,11 +114,11 @@ private struct AchievementRow: View {
                     Spacer()
                     Text("+\(achievement.xp) XP").font(.caption.bold()).foregroundStyle(.secondary)
                 }
-                Text(achievement.hidden && !unlocked ? "Gizli başarım" : achievement.detail)
+                Text(achievement.hidden && !unlocked ? String(localized: "Hidden achievement") : achievement.detail)
                     .font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
                 if !unlocked {
                     if isClassicAward {
-                        Text("Henüz kazanılmadı").font(.caption2).foregroundStyle(.tertiary)
+                        Text("Not earned yet").font(.caption2).foregroundStyle(.tertiary)
                     } else {
                         ProgressView(value: min(1, progress / max(1, achievement.target)))
                     }
@@ -127,7 +127,7 @@ private struct AchievementRow: View {
                             .font(.caption2).foregroundStyle(.tertiary)
                     }
                 } else if let date = store.achievementProfile.unlockedAt[achievement.id] {
-                    Text("Kazanıldı: \(date.formatted(date: .abbreviated, time: .omitted))")
+                    Text("Earned: \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
@@ -168,7 +168,7 @@ struct AchievementBanner: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 7) {
-                    Text("BAŞARIM KAZANILDI")
+                    Text("ACHIEVEMENT UNLOCKED")
                         .font(.caption2.bold())
                         .tracking(0.8)
                     Text(achievement.tier.label.uppercased())
@@ -205,6 +205,6 @@ struct AchievementBanner: View {
         .shadow(color: rarityColor.opacity(0.18), radius: 10, y: 5)
         .padding(.horizontal, 20)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Başarım kazanıldı, \(achievement.title), \(achievement.tier.label), \(achievement.xp) XP")
+        .accessibilityLabel("Achievement unlocked, \(achievement.title), \(achievement.tier.label), \(achievement.xp) XP")
     }
 }

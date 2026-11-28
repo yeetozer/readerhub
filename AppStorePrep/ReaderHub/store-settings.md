@@ -6,13 +6,16 @@ Platforms: iPad + Mac (Mac Catalyst). Copyright: **2026 Yiğit Özer**
 - Primary: **Books**
 - Secondary: **Reference** (the alternative would be Entertainment). Reference fits the notebook, quotes and library-organization tools.
 
-## Age rating: 4+
-I answered **None** to every content descriptor: violence, sexual content, nudity, profanity, horror, drugs, gambling, contests and mature themes. My reasons:
-- The app ships no comics or manga. Users import their own files, and Apple does not rate user-supplied files.
-- The 10 bundled classics are standard literature taught in schools, with no explicit content. Dracula, Frankenstein and Jekyll & Hyde contain mild literary horror, but it is text-only and does not reach the "Frequent/Intense" level.
-- **Unrestricted Web Access: No.** The code has no WKWebView, SFSafariViewController or WebKit import. The only links are a few SwiftUI `Link`s (Open Library record, classic source edition, publisher info), and they open in the system browser.
-- User-generated content shared with others / chat / social: No. Notes stay local.
-- Gambling, contests, medical info: No. In-app purchases: none.
+## Age rating: 9+
+Content descriptor answers:
+- **Horror/Fear Themes: Infrequent/Mild** — the bundled classics (Dracula, Frankenstein, Jekyll & Hyde) contain mild, text-only literary horror.
+- **Cartoon or Fantasy Violence: None.** **Realistic Violence: Infrequent/Mild** — occasional non-graphic violence in the bundled classics (e.g. Sherlock Holmes, Treasure Island).
+- Everything else **None**: sexual content, nudity, profanity, drugs/alcohol/tobacco, gambling, contests, mature/suggestive themes, medical info.
+- The app ships no comics or manga. Users import their own files.
+- **Unrestricted Web Access: No.** The code has no WKWebView, SFSafariViewController or WebKit import. The only links are a few SwiftUI `Link`s that open in the system browser.
+- User-generated content shared with others / chat / social: No. Notes stay local. In-app purchases: none.
+
+Resulting rating: **9+**.
 
 ## App Privacy
 Answer: **Data Not Collected.** Every data type (contact info, health, financial, location, sensitive info, contacts, user content, browsing/search history, identifiers, purchases, usage data, diagnostics, other) is not collected.
@@ -45,11 +48,12 @@ The latest-dying author is Wells. His works entered the public domain in life+70
 - **Life+80 jurisdictions** (e.g. Colombia, Equatorial Guinea; Spain for authors who died before 1987 under its transitional rules): Wells is protected until 1 Jan 2027, which is about one month after launch.
 - Turkey is life+70, so all ten works are PD there.
 
-Recommendation: all territories, unless legal review advises excluding Mexico (and Spain/Colombia until 2027).
+Decision: **exclude Mexico, Spain, Colombia and Côte d'Ivoire** at launch. **Re-add Spain and Colombia on 1 Jan 2027** (Wells enters the public domain there under life+80). Mexico and Côte d'Ivoire (life+99/100) stay excluded.
 
 ## Pricing & availability
 - Price: **Free** (Tier 0), no in-app purchases.
-- Availability: all territories (see the concern above).
+- Availability: all territories **except Mexico, Spain, Colombia and Côte d'Ivoire**. Reminder: re-add Spain and Colombia on 1 Jan 2027.
+- Languages: the app UI is available in **English and Turkish** (switch in Settings → Language).
 
 ## App Review notes (paste into App Review Information)
 ```

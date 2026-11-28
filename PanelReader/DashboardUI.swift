@@ -38,6 +38,42 @@ enum DashboardSection: String, CaseIterable, Identifiable, Hashable {
 
     var id: String { rawValue }
 
+    /// Localized display name. rawValue is persisted (AppStorage) and must stay unchanged.
+    var title: String {
+        switch self {
+        case .home: return String(localized: "Home")
+        case .bookGoals: return String(localized: "Reading Goals")
+        case .bookQuotes: return String(localized: "Quote Book")
+        case .bookShelves: return String(localized: "My Shelves")
+        case .bookMaintenance: return String(localized: "Book Maintenance")
+        case .library: return String(localized: "My Library")
+        case .reading: return String(localized: "Reading")
+        case .toRead: return String(localized: "To Read")
+        case .completed: return String(localized: "Completed")
+        case .recentAdded: return String(localized: "Recently Added")
+        case .recentRead: return String(localized: "Recently Read")
+        case .favorites: return String(localized: "Favorites")
+        case .characters: return String(localized: "Characters")
+        case .series: return String(localized: "Series")
+        case .achievements: return String(localized: "Achievements")
+        case .lists: return String(localized: "My Lists")
+        case .notes: return String(localized: "Notes")
+        case .myPanels: return String(localized: "My Panels")
+        case .smartSearch: return String(localized: "Smart Search")
+        case .readingOrder2: return String(localized: "Reading Order 2.0")
+        case .libraryHealth: return String(localized: "Library Health")
+        case .libraryTools: return String(localized: "Library Tools")
+        case .smartCollections: return String(localized: "Smart Collections")
+        case .sourcesSync: return String(localized: "Sources & Sync")
+        case .journal: return String(localized: "Reading Journal")
+        case .statistics: return String(localized: "Statistics")
+        case .wrapped: return String(localized: "Reader Hub Wrapped")
+        case .history: return String(localized: "Reading History")
+        case .saved: return String(localized: "Saved")
+        case .settings: return String(localized: "Settings")
+        }
+    }
+
     var icon: String {
         switch self {
         case .bookGoals: return "target"
@@ -154,7 +190,7 @@ struct DashboardShellView: View {
                 get: { store.importError != nil },
                 set: { if !$0 { store.importError = nil } }
             )) {
-                Button("Tamam", role: .cancel) { store.importError = nil }
+                Button("OK", role: .cancel) { store.importError = nil }
             } message: {
                 Text(store.importError ?? "")
             }
@@ -187,12 +223,12 @@ struct DashboardShellView: View {
         .alert(item: $sessionSummary) { summary in
             let book = store.books.first { $0.id == summary.bookID }
             let isBook = book?.contentKind == .book
-            let duration = summary.seconds < 60 ? "\(Int(summary.seconds)) sn" : "\(Int(summary.seconds / 60)) dk"
-            let detail = book?.type == .epub ? duration : (isBook ? "\(summary.pagesRead) sayfa · \(duration)" : "\(summary.pagesRead) page(s) · \(Int(summary.seconds / 60)) min")
+            let duration = summary.seconds < 60 ? String(localized: "\(Int(summary.seconds)) sec") : String(localized: "\(Int(summary.seconds / 60)) min")
+            let detail = book?.type == .epub ? duration : (isBook ? String(localized: "\(summary.pagesRead) pages · \(duration)") : String(localized: "\(summary.pagesRead) pages · \(Int(summary.seconds / 60)) min"))
             return Alert(
-                title: Text(isBook ? "Okuma oturumu" : "Reading Session"),
-                message: Text("\(summary.title)\n\(detail)"),
-                dismissButton: .default(Text(isBook ? "Tamam" : "Done")) {
+                title: Text(isBook ? String(localized: "Reading session") : String(localized: "Reading Session")),
+                message: Text(verbatim: "\(summary.title)\n\(detail)"),
+                dismissButton: .default(Text(isBook ? String(localized: "OK") : String(localized: "Done"))) {
                     store.clearSessionSummary()
                 }
             )
@@ -319,19 +355,19 @@ private struct DashboardSidebar: View {
             appearancePicker.padding(.horizontal, 14)
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 12) {
-                    navigationGroup("Kitaplığım", items: primary)
-                    navigationGroup("Koleksiyon", items: collection)
+                    navigationGroup(String(localized: "My Library"), items: primary)
+                    navigationGroup(String(localized: "Collection"), items: collection)
                     VStack(spacing: 4) {
                         Button { toolsExpanded.toggle() } label: {
                             HStack {
-                                Label("Diğer araçlar", systemImage: "slider.horizontal.3")
+                                Label("More tools", systemImage: "slider.horizontal.3")
                                     .font(.subheadline.weight(.semibold))
                                 Spacer(minLength: 4)
                                 Image(systemName: toolsExpanded ? "chevron.up" : "chevron.down").font(.caption)
                             }.foregroundStyle(.white.opacity(0.72)).padding(12).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(toolsExpanded ? "Diğer araçları daralt" : "Diğer araçları genişlet")
+                        .accessibilityLabel(toolsExpanded ? String(localized: "Collapse more tools") : String(localized: "Expand more tools"))
                         if toolsExpanded { navigationRows(tools).padding(.horizontal, 6).padding(.bottom, 6) }
                     }
                     .background { groupBackground }
@@ -343,7 +379,7 @@ private struct DashboardSidebar: View {
                 .background { groupBackground }
                 .padding(.horizontal, 12)
             Button { selection = .settings } label: { StorageSidebarCard() }
-                .buttonStyle(.plain).help("Depolama ve ayarlar")
+                .buttonStyle(.plain).help("Storage and settings")
                 .padding(.horizontal, 12)
                 .padding(.bottom, ComicPortPlatform.isMac ? 14 : 92)
         }
@@ -364,7 +400,7 @@ private struct DashboardSidebar: View {
                 Image(systemName: store.activeReaderProfile.systemImage).font(.title2.bold())
                     .foregroundStyle(accentColor).frame(width: 40, height: 40)
                     .background(accentColor.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
-            }.buttonStyle(.plain).accessibilityLabel("Sonraki okuyucu profiline geç")
+            }.buttonStyle(.plain).accessibilityLabel("Switch to next reader profile")
             VStack(alignment: .leading, spacing: -2) {
                 Text(store.activeReaderProfile == .books ? "BOOK" : (store.activeReaderProfile == .manga ? "MANGA" : (store.activeReaderProfile == .mix ? "READER" : "COMIC")))
                 Text("HUB")
@@ -377,21 +413,21 @@ private struct DashboardSidebar: View {
 
     private var appearancePicker: some View {
         Menu {
-            Picker("Menü görünümü", selection: $appearance) {
-                Text("5 · Modern Bölmeli").tag("modern")
-                Text("6 · Görsel (Premium)").tag("premium")
+            Picker("Menu style", selection: $appearance) {
+                Text("5 · Modern Panels").tag("modern")
+                Text("6 · Visual (Premium)").tag("premium")
             }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: premium ? "photo.on.rectangle.angled" : "rectangle.split.3x1")
-                Text(premium ? "Görsel Premium" : "Modern Bölmeli").font(.caption.weight(.semibold))
+                Text(premium ? String(localized: "Visual Premium") : String(localized: "Modern Panels")).font(.caption.weight(.semibold))
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.down").font(.caption2)
             }.foregroundStyle(.white.opacity(0.78)).padding(10)
                 .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 10))
         }.menuStyle(.borderlessButton)
-            .accessibilityLabel("Menü görünümü: " + (premium ? "6 Görsel Premium" : "5 Modern Bölmeli"))
-            .help("Menü tasarımını değiştir")
+            .accessibilityLabel(premium ? String(localized: "Menu style: 6 Visual Premium") : String(localized: "Menu style: 5 Modern Panels"))
+            .help("Change menu design")
     }
 
     private func navigationGroup(_ title: String, items: [DashboardSection]) -> some View {
@@ -460,7 +496,7 @@ private struct DashboardSidebar: View {
     private func navigationLabel(_ item: DashboardSection) -> some View {
         HStack(spacing: 10) {
             Image(systemName: item.icon).frame(width: 20)
-            Text(item.rawValue).font(.subheadline.weight(selection == item ? .semibold : .regular)).lineLimit(1)
+            Text(item.title).font(.subheadline.weight(selection == item ? .semibold : .regular)).lineLimit(1)
             Spacer(minLength: 0)
         }
         .foregroundStyle(selection == item ? (store.activeReaderProfile == .comics ? ComicHubPalette.onAccent : (store.activeReaderProfile == .manga ? MangaHubStyle.onAccent : Color.white)) : Color.white.opacity(0.68))
@@ -494,31 +530,31 @@ private struct BookHubHelpButton: View {
                 .background(amber.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Book Hub özellikleri ve kullanım ipuçları")
-        .help("Book Hub özellikleri")
+        .accessibilityLabel("Book Hub features and tips")
+        .help("Book Hub features")
         .sheet(isPresented: $showGuide) {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(amber).font(.title2)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Book Hub’ı keşfet").font(.system(.title2, design: .serif, weight: .semibold))
-                        Text("Kitapların ve okuma araçların bir arada.").font(.callout).foregroundStyle(.secondary)
+                        Text("Discover Book Hub").font(.system(.title2, design: .serif, weight: .semibold))
+                        Text("Your books and reading tools, all in one place.").font(.callout).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Kapat", systemImage: "xmark") { showGuide = false }
-                        .labelStyle(.iconOnly).help("Kapat")
+                    Button("Close", systemImage: "xmark") { showGuide = false }
+                        .labelStyle(.iconOnly).help("Close")
                 }.padding(24)
                 Divider().opacity(0.2)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        feature("Kitaplarını içe aktar", icon: "square.and.arrow.down", detail: "İçe Aktar ile EPUB ve PDF kitaplarını kütüphanene ekle.")
-                        feature("Ahşap raflarda düzenle", icon: "books.vertical", detail: "Okunuyor, Okunacak, Tamamlandı ve Favoriler raflarına göz at. Kütüphanem’de kitapları filtrele ve sırala.")
-                        feature("Kaldığın yerden devam et", icon: "book.pages", detail: "Ana sayfadaki Son okunan kartına basarak kitabını doğrudan aç.")
-                        feature("Sayfalı okuma", icon: "book", detail: "EPUB kitaplarında oklarla veya yatay kaydırarak sayfa çevir. Tek sayfa ve Çift sayfa seçeneklerini üst çubuktan değiştir.")
-                        feature("Sana uygun görünüm", icon: "paintpalette", detail: "Yazı boyutunu, yazı tipini ve metin aralıklarını ayarla. Tema menüsünde Aydınlık, Gece, Sepya ve üç özel okuma temasını dene.")
-                        feature("Yer imleri ve notlar", icon: "bookmark", detail: "Okuyucudan bölümlere yer imi ekle; seçtiğin metni işaretle ve bölüm notlarını kaydet.")
-                        feature("Hedefler ve başarımlar", icon: "target", detail: "Okuma Hedefleri’nde günlük dakika ve yıllık kitap hedefini belirle. Başarımlar bölümünden ilerlemeni takip et.")
-                        feature("Yazarlar ve alıntılar", icon: "quote.bubble", detail: "Ana sayfada yazarlarına göre kitaplarını keşfet; Alıntı Defteri ve Notlar bölümlerinde kayıtlarına ulaş.")
+                        feature(String(localized: "Import your books"), icon: "square.and.arrow.down", detail: String(localized: "Use Import to add EPUB and PDF books to your library."))
+                        feature(String(localized: "Organize on wooden shelves"), icon: "books.vertical", detail: String(localized: "Browse the Reading, To Read, Completed and Favorites shelves. Filter and sort books in My Library."))
+                        feature(String(localized: "Pick up where you left off"), icon: "book.pages", detail: String(localized: "Tap the Last read card on Home to open your book directly."))
+                        feature(String(localized: "Paged reading"), icon: "book", detail: String(localized: "Turn pages in EPUB books with the arrows or by swiping horizontally. Switch between Single page and Two pages from the top bar."))
+                        feature(String(localized: "A look that suits you"), icon: "paintpalette", detail: String(localized: "Adjust text size, font and spacing. Try Light, Night, Sepia and three special reading themes in the Theme menu."))
+                        feature(String(localized: "Bookmarks and notes"), icon: "bookmark", detail: String(localized: "Bookmark chapters from the reader, highlight selected text and save chapter notes."))
+                        feature(String(localized: "Goals and achievements"), icon: "target", detail: String(localized: "Set a daily minutes goal and a yearly book goal in Reading Goals. Track your progress in Achievements."))
+                        feature(String(localized: "Authors and quotes"), icon: "quote.bubble", detail: String(localized: "Explore your books by author on Home, and find your entries in Quote Book and Notes."))
                     }.padding(24)
                 }
             }
@@ -569,8 +605,8 @@ private struct DashboardTopBar: View {
 
                 TextField(
                     store.activeReaderProfile == .mix
-                        ? "Tüm kitaplıkta ara…"
-                        : "\(store.activeReaderProfile.rawValue) içinde ara…",
+                        ? String(localized: "Search entire library…")
+                        : String(localized: "Search in \(store.activeReaderProfile.localizedName)…"),
                     text: $searchText
                 )
                     .textFieldStyle(.plain)
@@ -627,7 +663,7 @@ private struct DashboardTopBar: View {
                 ) {
                     ForEach(ComicPortReaderProfile.availableProfiles) { profile in
                         Label(
-                            profile.rawValue,
+                            profile.localizedName,
                             systemImage: profile.systemImage
                         )
                         .tag(profile)
@@ -642,15 +678,15 @@ private struct DashboardTopBar: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(
                             store.activeReaderProfile == .mix
-                                ? "Mix"
-                                : store.activeReaderProfile.rawValue
+                                ? String(localized: "Mix")
+                                : store.activeReaderProfile.localizedName
                         )
                         .font(.subheadline.weight(.semibold))
 
                         Text(
                             store.activeReaderProfile == .mix
-                                ? "All Library"
-                                : "Reader Profile"
+                                ? String(localized: "All Library")
+                                : String(localized: "Reader Profile")
                         )
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -680,7 +716,7 @@ private struct DashboardTopBar: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "plus")
-                    Text("İçe Aktar")
+                    Text("Import")
                     if ComicPortPlatform.isMac {
                         Text("⌘O")
                             .font(.caption2.monospaced())
@@ -720,9 +756,9 @@ private struct DashboardContent: View {
                 MangaHubHomeView(selection: $selection, searchText: $searchText, libraryOnly: selection != .home)
             } else if !query.isEmpty {
                 DashboardBookCollectionView(
-                    title: "Arama Sonuçları",
+                    title: String(localized: "Search Results"),
                     books: store.profileLibraryBooks.filter { query.matches($0) },
-                    emptyMessage: store.activeReaderProfile == .books ? "Aramana uyan kitap bulunamadı." : "Aramana uyan çizgi roman bulunamadı.",
+                    emptyMessage: store.activeReaderProfile == .books ? String(localized: "No books match your search.") : String(localized: "No comics match your search."),
                     showsQuickFilters: true
                 )
             } else {
@@ -745,20 +781,20 @@ private struct DashboardContent: View {
                     if store.activeReaderProfile == .manga {
                         MangaHubHomeView(selection: $selection, searchText: $searchText, libraryOnly: true)
                     } else {
-                    DashboardBookCollectionView(title: store.activeReaderProfile == .comics ? "Kütüphanem" : (store.activeReaderProfile == .mix ? "Mix Kitaplık" : store.activeReaderProfile.rawValue), books: store.profileLibraryBooks, showsQuickFilters: true)
+                    DashboardBookCollectionView(title: store.activeReaderProfile == .comics ? String(localized: "My Library") : (store.activeReaderProfile == .mix ? String(localized: "Mix Library") : store.activeReaderProfile.localizedName), books: store.profileLibraryBooks, showsQuickFilters: true)
                     }
                 case .reading:
-                    DashboardBookCollectionView(title: "Okunuyor", books: store.profileBooks(with: .reading))
+                    DashboardBookCollectionView(title: String(localized: "Reading"), books: store.profileBooks(with: .reading))
                 case .toRead:
-                    DashboardBookCollectionView(title: "Okunacak", books: store.profileBooks(with: .toRead))
+                    DashboardBookCollectionView(title: String(localized: "To Read"), books: store.profileBooks(with: .toRead))
                 case .completed:
-                    DashboardBookCollectionView(title: "Tamamlandı", books: store.profileBooks(with: .completed))
+                    DashboardBookCollectionView(title: String(localized: "Completed"), books: store.profileBooks(with: .completed))
                 case .recentAdded:
-                    DashboardBookCollectionView(title: "Son Eklenenler", books: store.profileRecentlyAdded)
+                    DashboardBookCollectionView(title: String(localized: "Recently Added"), books: store.profileRecentlyAdded)
                 case .recentRead:
-                    DashboardBookCollectionView(title: "Son Okunanlar", books: store.profileRecentlyRead)
+                    DashboardBookCollectionView(title: String(localized: "Recently Read"), books: store.profileRecentlyRead)
                 case .favorites:
-                    DashboardBookCollectionView(title: "Favoriler", books: store.profileLibraryBooks.filter { $0.favorite })
+                    DashboardBookCollectionView(title: String(localized: "Favorites"), books: store.profileLibraryBooks.filter { $0.favorite })
                 case .characters:
                     CharacterLibraryView()
                 case .series:
@@ -848,8 +884,8 @@ private struct DashboardHomeView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(
                             store.activeReaderProfile == .mix
-                                ? "Mix Kitaplık"
-                                : store.activeReaderProfile.rawValue
+                                ? String(localized: "Mix Library")
+                                : store.activeReaderProfile.localizedName
                         )
                         .font(.headline)
 
@@ -860,7 +896,7 @@ private struct DashboardHomeView: View {
 
                     Spacer()
 
-                    Text("\(store.profileLibraryBooks.count) kitap")
+                    Text("\(store.profileLibraryBooks.count) books")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
@@ -874,7 +910,7 @@ private struct DashboardHomeView: View {
 
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) {
-                        DashboardPanel(title: "DEVAM ETTİĞİN YERDEN", trailing: "Tümünü Gör") {
+                        DashboardPanel(title: String(localized: "PICK UP WHERE YOU LEFT OFF"), trailing: String(localized: "See All")) {
                             selection = .reading
                         } content: {
                             ContinueReadingRow(books: continueBooks) { book in
@@ -883,7 +919,7 @@ private struct DashboardHomeView: View {
                         }
                         .frame(maxWidth: .infinity)
 
-                        DashboardPanel(title: "SON EKLENENLER", trailing: "Tümünü Gör") {
+                        DashboardPanel(title: String(localized: "RECENTLY ADDED"), trailing: String(localized: "See All")) {
                             selection = .recentAdded
                         } content: {
                             RecentlyAddedGrid(books: recentBooks) { book in
@@ -894,12 +930,12 @@ private struct DashboardHomeView: View {
                     }
 
                     VStack(spacing: 16) {
-                        DashboardPanel(title: "DEVAM ETTİĞİN YERDEN", trailing: "Tümünü Gör") { selection = .reading } content: {
+                        DashboardPanel(title: String(localized: "PICK UP WHERE YOU LEFT OFF"), trailing: String(localized: "See All")) { selection = .reading } content: {
                             ContinueReadingRow(books: continueBooks) { book in
                                 activeReader = DashboardReaderRoute(id: book.id)
                             }
                         }
-                        DashboardPanel(title: "SON EKLENENLER", trailing: "Tümünü Gör") { selection = .recentAdded } content: {
+                        DashboardPanel(title: String(localized: "RECENTLY ADDED"), trailing: String(localized: "See All")) { selection = .recentAdded } content: {
                             RecentlyAddedGrid(books: recentBooks) { book in
                                 activeReader = DashboardReaderRoute(id: book.id)
                             }
@@ -949,18 +985,18 @@ enum MangaHubSceneTheme: String, CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
-        case .ink: return "Mürekkep Vadisi"
-        case .sakura: return "Sakura İstasyonu"
-        case .bamboo: return "Ayışığı Bambuları"
-        case .lantern: return "Fener Sokağı"
+        case .ink: return String(localized: "Ink Valley")
+        case .sakura: return String(localized: "Sakura Station")
+        case .bamboo: return String(localized: "Moonlit Bamboo")
+        case .lantern: return String(localized: "Lantern Street")
         }
     }
     var detail: String {
         switch self {
-        case .ink: return "Sisli dağlar ve mürekkep mavisi"
-        case .sakura: return "Sakin bir peron, kiraz çiçekleri ve gül kurusu"
-        case .bamboo: return "Ay ışığında bambular ve yeşim yeşili"
-        case .lantern: return "Yağmurlu bir sokak ve kehribar fenerler"
+        case .ink: return String(localized: "Misty mountains and ink blue")
+        case .sakura: return String(localized: "A quiet platform, cherry blossoms and dusty rose")
+        case .bamboo: return String(localized: "Bamboo in moonlight and jade green")
+        case .lantern: return String(localized: "A rainy street and amber lanterns")
         }
     }
     var asset: String {
@@ -981,10 +1017,10 @@ enum MangaHubSceneTheme: String, CaseIterable, Identifiable {
     }
     var headline: String {
         switch self {
-        case .ink: return "Sislerin ardında\nyeni bir hikâye."
-        case .sakura: return "Bir durak,\nbin hikâye."
-        case .bamboo: return "Gecenin sessizliğinde\nbir sayfa daha."
-        case .lantern: return "Işıkları takip et,\nhikâyene dön."
+        case .ink: return String(localized: "Beyond the mist,\na new story.")
+        case .sakura: return String(localized: "One stop,\na thousand stories.")
+        case .bamboo: return String(localized: "In the quiet of night,\none more page.")
+        case .lantern: return String(localized: "Follow the lights\nback to your story.")
         }
     }
     var accent: Color {
@@ -1025,7 +1061,7 @@ private struct MangaHubThemeMenu: View {
     @AppStorage(MangaHubSceneTheme.preferenceKey) private var selected = MangaHubSceneTheme.ink.rawValue
     var body: some View {
         Menu {
-            Picker("Manga teması", selection: $selected) {
+            Picker("Manga theme", selection: $selected) {
                 ForEach(MangaHubSceneTheme.allCases) { option in
                     Label(option.title, systemImage: option.symbol).tag(option.rawValue)
                 }
@@ -1033,11 +1069,11 @@ private struct MangaHubThemeMenu: View {
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: "paintpalette.fill")
-                if !compact { Text("Tema").font(.subheadline.weight(.semibold)) }
+                if !compact { Text("Theme").font(.subheadline.weight(.semibold)) }
             }.foregroundStyle(MangaHubStyle.accent).padding(.horizontal, 12).frame(height: 40)
                 .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 9))
         }.buttonStyle(.plain)
-            .accessibilityLabel("Manga teması: " + (MangaHubSceneTheme(rawValue: selected) ?? .ink).title)
+            .accessibilityLabel(String(localized: "Manga theme: \((MangaHubSceneTheme(rawValue: selected) ?? .ink).title)"))
     }
 }
 
@@ -1051,10 +1087,10 @@ private struct MangaHubHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("MANGA HUB").font(.caption.weight(.black)).tracking(5).foregroundStyle(scene.accent)
-            Text(searching ? "Seri arama sonuçları" : (libraryOnly ? "Seri kütüphanen" : scene.headline))
+            Text(searching ? String(localized: "Series search results") : (libraryOnly ? String(localized: "Your series library") : scene.headline))
                 .font(.system(.largeTitle, design: .rounded, weight: .heavy)).foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("\(seriesCount) seri · \(bookCount) dosya · \(completedCount) tamamlandı")
+            Text("\(seriesCount) series · \(bookCount) files · \(completedCount) completed")
                 .font(.callout).foregroundStyle(.white.opacity(0.84))
             if !searching && !libraryOnly {
                 Label(scene.title, systemImage: scene.symbol).font(.caption.weight(.semibold))
@@ -1079,9 +1115,9 @@ private struct MangaHubHero: View {
 private struct MangaHubGuideSteps: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            step("1", "Dosyalarını ekle", "Manga profili açıkken İçe Aktar ile CBZ, CBR veya PDF dosyalarını seç.")
-            step("2", "Ciltlerini düzenle", "Aynı seri adıyla Cilt 1, Vol. 2 veya Bölüm 3 gibi adlar otomatik gruplanır. Seri ekranından bilgileri düzeltebilirsin.")
-            step("3", "Okuma biçimini seç", "Seri ekranında Manga ile sağdan sola oku; Webtoon ile dikey kaydır. Kişisel dosya ayarların önceliklidir.")
+            step("1", String(localized: "Add your files"), String(localized: "With the Manga profile active, use Import to choose CBZ, CBR or PDF files."))
+            step("2", String(localized: "Organize your volumes"), String(localized: "Files with the same series name, like Volume 1, Vol. 2 or Chapter 3, are grouped automatically. You can correct details from the series screen."))
+            step("3", String(localized: "Choose a reading style"), String(localized: "On the series screen, choose Manga to read right to left or Webtoon to scroll vertically. Your per-file settings take priority."))
         }
     }
 
@@ -1107,24 +1143,24 @@ private struct MangaHubHelpButton: View {
                 .background(MangaHubStyle.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Manga Hub kullanım rehberi")
-        .help("Manga Hub kullanım rehberi")
+        .accessibilityLabel("Manga Hub guide")
+        .help("Manga Hub guide")
         .sheet(isPresented: $showGuide) {
             VStack(alignment: .leading, spacing: 24) {
                 HStack {
-                    Text("Manga Hub’ı keşfet").font(.title2.bold())
+                    Text("Discover Manga Hub").font(.title2.bold())
                     Spacer()
-                    Button("Kapat", systemImage: "xmark") { showGuide = false }.labelStyle(.iconOnly)
+                    Button("Close", systemImage: "xmark") { showGuide = false }.labelStyle(.iconOnly)
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         MangaHubGuideSteps()
                         Divider()
-                        Text("Tema menüsünden Manga Hub’a özel dört manzarayı seç. Menü görünümü ve okuma sayfaları ayrı ayarlardır.")
-                        Text("Manga rafların, yeni eklenen ciltler ve keşif önerileri ana sayfada. Kütüphanede Seriler ve Cilt kapakları arasında geçiş yapabilirsin.")
-                        Text("Manga okuma ritmin bölümünde günlük hedefini belirle ve takvimini incele. Yalnızca manga oturumları sayılır; rozetler Başarımlar bölümünde kalıcı olarak saklanır.")
-                        Text("Seri kütüphanende ara, sırala ve eksik ciltleri gör. Toplu düzenle ile birden çok dosyanın seri ve cilt bilgilerini birlikte değiştir.")
-                        Text("Notlar, listeler ve favoriler sol menüde. Diğer araçlar bölümünü açarak okuma geçmişine, istatistiklere ve kütüphane bakımına ulaş.")
+                        Text("Pick one of four Manga Hub scenes from the Theme menu. Menu style and reading pages are separate settings.")
+                        Text("Your manga shelves, newly added volumes and discovery picks are on Home. In the library, switch between Series and Volume covers.")
+                        Text("Set your daily goal and review your calendar in Your manga reading rhythm. Only manga sessions count; badges are kept permanently in Achievements.")
+                        Text("Search and sort your series library and see missing volumes. Use Batch edit to change series and volume details for several files at once.")
+                        Text("Notes, lists and favorites are in the sidebar. Open More tools for reading history, statistics and library maintenance.")
                     }.font(.callout).padding(.vertical, 4)
                 }
             }.padding(26).background(MangaHubStyle.ink)
@@ -1189,11 +1225,11 @@ private struct MangaHubHomeView: View {
                         HStack(spacing: 20) {
                             mangaCover(latest, width: 85)
                             VStack(alignment: .leading, spacing: 9) {
-                                Text(latest.lastReadAt == nil ? "SIRADAKİ CİLT" : "KALDIĞIN YERDEN").font(.caption.weight(.bold)).tracking(2).foregroundStyle(MangaHubStyle.accent)
+                                Text(latest.lastReadAt == nil ? String(localized: "NEXT VOLUME") : String(localized: "PICK UP WHERE YOU LEFT OFF")).font(.caption.weight(.bold)).tracking(2).foregroundStyle(MangaHubStyle.accent)
                                 Text(SeriesService.info(for: latest).seriesTitle).font(.title2.bold()).lineLimit(2)
-                                Text("\(MangaHubLibrary.position(latest)) · Sayfa \(latest.displayCurrentPage)/\(max(1, latest.pageCount))")
+                                Text("\(MangaHubLibrary.position(latest)) · Page \(latest.displayCurrentPage)/\(max(1, latest.pageCount))")
                                     .font(.callout).foregroundStyle(.secondary)
-                                Label("Okumaya devam et", systemImage: "arrow.right").font(.headline).foregroundStyle(MangaHubStyle.accent)
+                                Label("Continue reading", systemImage: "arrow.right").font(.headline).foregroundStyle(MangaHubStyle.accent)
                             }
                             Spacer(minLength: 0)
                         }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
@@ -1202,23 +1238,23 @@ private struct MangaHubHomeView: View {
                 }
                 if libraryOnly || !books.isEmpty || !query.isEmpty {
                     HStack {
-                        Text("Serilerim").font(.title2.bold())
+                        Text("My Series").font(.title2.bold())
                         Spacer()
-                        Button("Toplu düzenle", systemImage: "square.stack.3d.up.badge.a.fill") { showBatchEditor = true }
+                        Button("Batch edit", systemImage: "square.stack.3d.up.badge.a.fill") { showBatchEditor = true }
                             .foregroundStyle(MangaHubStyle.accent)
                             .disabled(books.isEmpty)
-                        if !libraryOnly { Button("Tüm seriler") { selection = .library }.foregroundStyle(MangaHubStyle.accent) }
+                        if !libraryOnly { Button("All series") { selection = .library }.foregroundStyle(MangaHubStyle.accent) }
                     }
-                    Picker("Manga kütüphane görünümü", selection: $libraryLayout) {
-                        Label("Seriler", systemImage: "rectangle.stack").tag("series")
-                        Label("Cilt kapakları", systemImage: "square.grid.2x2").tag("volumes")
+                    Picker("Manga library view", selection: $libraryLayout) {
+                        Label("Series", systemImage: "rectangle.stack").tag("series")
+                        Label("Volume covers", systemImage: "square.grid.2x2").tag("volumes")
                     }.pickerStyle(.segmented)
                     seriesFilters
                     HStack {
-                        Label("Sıralama", systemImage: "arrow.up.arrow.down").font(.callout).foregroundStyle(.secondary)
+                        Label("Sort", systemImage: "arrow.up.arrow.down").font(.callout).foregroundStyle(.secondary)
                         Spacer()
                         Menu {
-                            Picker("Seri sıralaması", selection: $sortRaw) {
+                            Picker("Series sort", selection: $sortRaw) {
                                 ForEach(MangaHubSeriesSort.allCases) { option in
                                     Text(option.label).tag(option.rawValue)
                                 }
@@ -1226,39 +1262,39 @@ private struct MangaHubHomeView: View {
                         } label: {
                             Label(seriesSort.label, systemImage: "chevron.down").font(.callout.weight(.semibold))
                         }.foregroundStyle(MangaHubStyle.accent)
-                        .accessibilityLabel("Seri sıralaması: " + seriesSort.label)
+                        .accessibilityLabel(String(localized: "Series sort: \(seriesSort.label)"))
                     }
                     if !query.isEmpty {
                         HStack {
-                            Text(libraryLayout == "volumes" ? "\(visibleVolumes.count) dosya bulundu" : "\(visibleSeries.count) seri bulundu").font(.callout).foregroundStyle(.secondary)
+                            Text(libraryLayout == "volumes" ? String(localized: "\(visibleVolumes.count) files found") : String(localized: "\(visibleSeries.count) series found")).font(.callout).foregroundStyle(.secondary)
                             Spacer()
-                            Button("Aramayı temizle", systemImage: "xmark.circle") { searchText = "" }
+                            Button("Clear search", systemImage: "xmark.circle") { searchText = "" }
                                 .foregroundStyle(MangaHubStyle.accent)
                         }
                     }
                     if seriesWithGaps > 0 {
                         Button { filter = .missingVolumes } label: {
                             HStack {
-                                Label("\(seriesWithGaps) seride eksik cilt var", systemImage: "exclamationmark.triangle")
+                                Label("\(seriesWithGaps) series have missing volumes", systemImage: "exclamationmark.triangle")
                                 Spacer()
-                                Text("Serileri gör").fontWeight(.semibold)
+                                Text("View series").fontWeight(.semibold)
                             }.font(.callout).foregroundStyle(.orange).padding(16)
                                 .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
                         }.buttonStyle(.plain)
                     }
                     if filter == .missingVolumes && !books.isEmpty {
-                        Text("Yalnızca kütüphanendeki cilt numaraları arasındaki boşluklar gösterilir; serinin toplam cilt sayısı tahmin edilmez.")
+                        Text("Only gaps between volume numbers in your library are shown; the total number of volumes in a series isn’t estimated.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if books.isEmpty && query.isEmpty {
                     VStack(alignment: .leading, spacing: 22) {
-                        Label("İlk manga serini ekle", systemImage: "books.vertical").font(.title2.bold())
-                        Text("Ciltlerini ekle, serilerini bir araya getir ve okumaya başla.")
+                        Label("Add your first manga series", systemImage: "books.vertical").font(.title2.bold())
+                        Text("Add your volumes, bring your series together and start reading.")
                             .foregroundStyle(.secondary)
                         MangaHubGuideSteps()
                         Button { store.setPendingQuickAction(.importComics) } label: {
-                            Label("Manga dosyalarını ekle", systemImage: "plus")
+                            Label("Add manga files", systemImage: "plus")
                                 .font(.headline).padding(.horizontal, 20).padding(.vertical, 13)
                                 .foregroundStyle(MangaHubStyle.ink)
                                 .background(MangaHubStyle.accent, in: RoundedRectangle(cornerRadius: 12))
@@ -1268,12 +1304,12 @@ private struct MangaHubHomeView: View {
                     .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 22))
                 } else if visibleSeries.isEmpty || (libraryLayout == "volumes" && visibleVolumes.isEmpty) {
                     ContentUnavailableView {
-                        Label(!query.isEmpty ? "Aramana uygun seri yok" : (filter == .missingVolumes ? "Eksik cilt saptanmadı" : "Bu rafta henüz seri yok"), systemImage: "magnifyingglass")
+                        Label(!query.isEmpty ? String(localized: "No series match your search") : (filter == .missingVolumes ? String(localized: "No missing volumes found") : String(localized: "No series on this shelf yet")), systemImage: "magnifyingglass")
                     } description: {
-                        Text(!query.isEmpty ? "Seri adını, dosya adını veya cilt numarasını kontrol et. Seçili filtre de sonuçları daraltır." : (filter == .missingVolumes ? "Kayıtlı cilt numaraları arasında boşluk bulunamadı." : "Diğer serilerini görmek için Tümü filtresini seç."))
+                        Text(!query.isEmpty ? String(localized: "Check the series name, file name or volume number. The selected filter also narrows the results.") : (filter == .missingVolumes ? String(localized: "No gaps were found between saved volume numbers.") : String(localized: "Choose the All filter to see your other series.")))
                     } actions: {
-                        if !query.isEmpty { Button("Aramayı temizle") { searchText = "" } }
-                        if filter != .all { Button("Tüm serilerde ara") { filter = .all } }
+                        if !query.isEmpty { Button("Clear search") { searchText = "" } }
+                        if filter != .all { Button("Search all series") { filter = .all } }
                     }
                 } else if libraryLayout == "volumes" {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 145), spacing: 20)], spacing: 22) {
@@ -1294,21 +1330,21 @@ private struct MangaHubHomeView: View {
                                         Spacer(minLength: 0)
                                     }.frame(height: 110, alignment: .bottom)
                                     Text(item.title).font(.title3.bold()).lineLimit(2).frame(height: 48, alignment: .top)
-                                    Text("\(volumes.count) dosya · \(volumes.filter { $0.readingStatus == .completed }.count) tamamlandı")
+                                    Text("\(volumes.count) files · \(volumes.filter { $0.readingStatus == .completed }.count) completed")
                                         .font(.caption).foregroundStyle(.secondary)
                                     if !missing.isEmpty {
-                                        Label("\(missing.count) eksik cilt · " + missing.prefix(3).map(String.init).joined(separator: ", ") + (missing.count > 3 ? "…" : ""), systemImage: "exclamationmark.triangle.fill")
+                                        Label(String(localized: "\(missing.count) missing volumes · ") + missing.prefix(3).map(String.init).joined(separator: ", ") + (missing.count > 3 ? "…" : ""), systemImage: "exclamationmark.triangle.fill")
                                             .font(.caption.weight(.semibold)).foregroundStyle(.orange).lineLimit(2)
                                     }
                                     VStack(alignment: .leading, spacing: 6) {
                                         ProgressView(value: progress).tint(MangaHubStyle.accent)
-                                        Text("%\(Int((progress * 100).rounded())) okundu").font(.caption).foregroundStyle(.secondary)
+                                        Text("\(Int((progress * 100).rounded()))% read").font(.caption).foregroundStyle(.secondary)
                                     }
-                                    HStack { Text("Seriyi aç"); Spacer(); Image(systemName: "arrow.up.right") }
+                                    HStack { Text("Open series"); Spacer(); Image(systemName: "arrow.up.right") }
                                         .font(.callout.weight(.semibold)).foregroundStyle(MangaHubStyle.accent)
                                 }.padding(20).frame(maxWidth: .infinity, alignment: .leading)
                                     .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 18))
-                            }.buttonStyle(.plain).accessibilityLabel("\(item.title), \(volumes.count) dosya. " + (missing.isEmpty ? "" : "\(missing.count) eksik cilt. ") + "%\(Int((progress * 100).rounded())) okundu. Seriyi aç")
+                            }.buttonStyle(.plain).accessibilityLabel(String(localized: "\(item.title), \(volumes.count) files. ") + (missing.isEmpty ? "" : String(localized: "\(missing.count) missing volumes. ")) + String(localized: "\(Int((progress * 100).rounded()))% read. Open series"))
                         }
                     }
                 }
@@ -1317,7 +1353,7 @@ private struct MangaHubHomeView: View {
                     MangaHubAchievementsView(compact: true, showAll: { selection = .achievements })
                 }
                 if !libraryOnly {
-                    Label("Manga için sağdan sola okuma yönünü okuyucudan seçebilirsin.", systemImage: "arrow.left.and.right")
+                    Label("For manga, you can choose right-to-left reading in the reader.", systemImage: "arrow.left.and.right")
                         .font(.callout).foregroundStyle(.secondary).padding(18)
                 }
             }.padding(26)
@@ -1333,13 +1369,13 @@ private struct MangaHubHomeView: View {
             HStack(spacing: 8) {
                 ForEach(MangaHubSeriesFilter.allCases) { option in
                     Button { filter = option } label: {
-                        Text(option.rawValue).font(.callout.weight(.semibold)).fixedSize()
+                        Text(option.title).font(.callout.weight(.semibold)).fixedSize()
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .foregroundStyle(filter == option ? MangaHubStyle.ink : Color.white.opacity(0.8))
                             .background(filter == option ? MangaHubStyle.accent : MangaHubStyle.surface, in: Capsule())
                     }.buttonStyle(.plain)
                     .accessibilityAddTraits(filter == option ? .isSelected : [])
-                    .accessibilityLabel("Seri filtresi: " + option.rawValue)
+                    .accessibilityLabel(String(localized: "Series filter: \(option.title)"))
                 }
             }
         }
@@ -1354,36 +1390,36 @@ private struct MangaHubDiscoveryCards: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var tip = 0
     @State private var recommendation = 0
-    @State private var genre = "Tümü"
+    @State private var genre = String(localized: "All")
     private let tips = [
-        "Sağdan sola okuma yönünde önce sağ sayfayı, ardından sol sayfayı takip et. Baskının yönünü okuyucudan kontrol edebilirsin.",
-        "Çift sayfalık bir çizimi birlikte görmek için çift sayfa düzenini dene; dar ekranda tek sayfa daha rahat olabilir.",
-        "Cilt ve bölüm numaraları farklıdır. Aynı serinin dosyalarını Cilt 1 veya Bölüm 1 gibi adlandırarak düzenleyebilirsin.",
-        "Webtoon biçimi uzun sayfaları dikey kaydırır. Seri ekranından Manga ve Webtoon arasında geçiş yapabilirsin.",
-        "Eksik cilt uyarısı yalnızca raftaki numaraların arasındaki boşluğu bulur; yayımlanmış toplam cilt sayısını tahmin etmez.",
-        "Seri bilgileri yanlış algılanırsa tek dosyayı veya seçtiğin dosyaları topluca düzeltebilirsin.",
-        "Okuma takvimi yalnızca kaydedilmiş manga oturumlarını sayar. Birkaç dakikalık kısa okumalar da okuma serisine katılır.",
-        "Sayfa yakınlaştırmasını detaylar için kullan; daha sonra tam sayfaya dönerek panellerin genel düzenini takip et."
+        String(localized: "When reading right to left, follow the right page first, then the left. You can check the edition’s direction in the reader."),
+        String(localized: "To see a two-page spread together, try the two-page layout; on narrow screens a single page may be more comfortable."),
+        String(localized: "Volume and chapter numbers are different. You can organize a series by naming its files like Volume 1 or Chapter 1."),
+        String(localized: "Webtoon style scrolls long pages vertically. You can switch between Manga and Webtoon from the series screen."),
+        String(localized: "The missing volume warning only finds gaps between numbers on your shelf; it doesn’t estimate the total number of published volumes."),
+        String(localized: "If series details are detected incorrectly, you can fix a single file or several selected files at once."),
+        String(localized: "The reading calendar only counts saved manga sessions. Short reads of a few minutes also count toward your streak."),
+        String(localized: "Use page zoom for details, then return to the full page to follow the overall panel layout.")
     ]
     private struct Suggestion {
-        let title: String; let author: String; let genre: String; let detail: String; let url: String
+        let title: String; let author: String; let genre: String; let detail: String
     }
     private let catalog: [Suggestion] = [
-        .init(title: "Witch Hat Atelier", author: "Kamome Shirahama", genre: "Fantastik", detail: "Büyü öğrenme hayalinin peşinden giden bir çırakla keşif yolculuğu.", url: "https://kodansha.us/series/witch-hat-atelier/"),
-        .init(title: "Yotsuba&!", author: "Kiyohiko Azuma", genre: "Gündelik yaşam", detail: "Gündelik hayatın küçük keşiflerini meraklı bir çocuğun gözünden izlemek için.", url: "https://yenpress.com/series/yotsuba"),
-        .init(title: "Blue Period", author: "Tsubasa Yamaguchi", genre: "Dram", detail: "Sanata yönelmek, yeni bir beceri öğrenmek ve kendi yolunu aramak üzerine.", url: "https://kodansha.us/series/blue-Period/"),
-        .init(title: "Haikyu!!", author: "Haruichi Furudate", genre: "Spor", detail: "Voleybol, takım çalışması ve rekabet temposu arayanlar için.", url: "https://www.viz.com/blog/posts/haikyu-vol-1"),
-        .init(title: "Silver Spoon", author: "Hiromu Arakawa", genre: "Gündelik yaşam", detail: "Tarım okulunda yeni bir hayata alışma ve geleceğini düşünme hikâyesi.", url: "https://yenpress.com/titles/9781975327460-silver-spoon-vol-3")
+        .init(title: "Witch Hat Atelier", author: "Kamome Shirahama", genre: String(localized: "Fantasy"), detail: String(localized: "A journey of discovery with an apprentice chasing her dream of learning magic.")),
+        .init(title: "Yotsuba&!", author: "Kiyohiko Azuma", genre: String(localized: "Slice of life"), detail: String(localized: "For seeing everyday life’s small discoveries through a curious child’s eyes.")),
+        .init(title: "Blue Period", author: "Tsubasa Yamaguchi", genre: String(localized: "Drama"), detail: String(localized: "About turning to art, learning a new skill and finding your own path.")),
+        .init(title: "Haikyu!!", author: "Haruichi Furudate", genre: String(localized: "Sports"), detail: String(localized: "For readers looking for volleyball, teamwork and competitive energy.")),
+        .init(title: "Silver Spoon", author: "Hiromu Arakawa", genre: String(localized: "Slice of life"), detail: String(localized: "A story about adjusting to a new life at an agricultural school and thinking about the future."))
     ]
-    private var suggestions: [Suggestion] { catalog.filter { genre == "Tümü" || $0.genre == genre } }
+    private var suggestions: [Suggestion] { catalog.filter { genre == String(localized: "All") || $0.genre == genre } }
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: sizeClass == .compact ? 1 : 2), spacing: 16) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Label("MANGA NOTLARI", systemImage: "lightbulb.fill").font(.caption.bold()).tracking(1)
+                    Label("MANGA NOTES", systemImage: "lightbulb.fill").font(.caption.bold()).tracking(1)
                     Spacer()
                     Button { tip = (tip + 1) % tips.count } label: { Image(systemName: "shuffle") }
-                        .accessibilityLabel("Başka manga ipucu göster")
+                        .accessibilityLabel("Show another manga tip")
                 }.foregroundStyle(MangaHubStyle.accent)
                 Text(tips[tip]).font(.callout).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -1391,22 +1427,20 @@ private struct MangaHubDiscoveryCards: View {
                 .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 18))
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("KEŞİF ÖNERİSİ", systemImage: "sparkles").font(.caption.bold()).tracking(1)
+                    Label("DISCOVERY PICK", systemImage: "sparkles").font(.caption.bold()).tracking(1)
                     Spacer()
                     Menu(genre) {
-                        ForEach(["Tümü", "Fantastik", "Gündelik yaşam", "Dram", "Spor"], id: \.self) { value in
+                        ForEach([String(localized: "All"), String(localized: "Fantasy"), String(localized: "Slice of life"), String(localized: "Drama"), String(localized: "Sports")], id: \.self) { value in
                             Button(value) { genre = value; recommendation = 0 }
                         }
-                    }.accessibilityLabel("Öneri türü: " + genre)
+                    }.accessibilityLabel(String(localized: "Suggestion genre: \(genre)"))
                     Button { recommendation = (recommendation + 1) % max(1, suggestions.count) } label: { Image(systemName: "shuffle") }
-                        .disabled(suggestions.count <= 1).accessibilityLabel("Başka manga önerisi göster")
+                        .disabled(suggestions.count <= 1).accessibilityLabel("Show another manga suggestion")
                 }.foregroundStyle(MangaHubStyle.accent)
                 let item = suggestions[recommendation % max(1, suggestions.count)]
                 Text(item.title).font(.title3.bold())
                 Text(item.author + " · " + item.genre).font(.caption).foregroundStyle(.secondary)
                 Text(item.detail).font(.callout).fixedSize(horizontal: false, vertical: true)
-                Link("Yayıncı bilgisi", destination: URL(string: item.url)!).font(.caption.weight(.semibold))
-                    .foregroundStyle(MangaHubStyle.accent)
             }.padding(20).frame(maxWidth: .infinity, minHeight: 195, alignment: .topLeading)
                 .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 18))
         }
@@ -1420,10 +1454,10 @@ private struct MangaHubShelves: View {
     private var books: [ComicBook] { store.profileLibraryBooks }
     private var shelves: [(String, String, DashboardSection, [ComicBook])] {
         [
-            ("Okuma masam", "book.pages", .reading, store.profileBooks(with: .reading)),
-            ("Sıradaki ciltler", "bookmark", .toRead, queued),
-            ("Tamamlananlar", "checkmark.seal", .completed, store.profileBooks(with: .completed)),
-            ("Favorilerim", "heart", .favorites, books.filter(\.favorite))
+            (String(localized: "My reading desk"), "book.pages", .reading, store.profileBooks(with: .reading)),
+            (String(localized: "Up next"), "bookmark", .toRead, queued),
+            (String(localized: "Completed"), "checkmark.seal", .completed, store.profileBooks(with: .completed)),
+            (String(localized: "My favorites"), "heart", .favorites, books.filter(\.favorite))
         ]
     }
     private var queued: [ComicBook] {
@@ -1433,7 +1467,7 @@ private struct MangaHubShelves: View {
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Manga rafların").font(.title2.bold())
+            Text("Your manga shelves").font(.title2.bold())
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 285), spacing: 16)], spacing: 16) {
                 ForEach(shelves, id: \.0) { shelf in
                     VStack(alignment: .leading, spacing: 14) {
@@ -1445,7 +1479,7 @@ private struct MangaHubShelves: View {
                             }.foregroundStyle(MangaHubStyle.accent)
                         }.buttonStyle(.plain)
                         if shelf.3.isEmpty {
-                            Text("Bu raf henüz boş.").font(.callout).foregroundStyle(.secondary).frame(height: 125)
+                            Text("This shelf is empty.").font(.callout).foregroundStyle(.secondary).frame(height: 125)
                         } else {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(alignment: .top, spacing: 10) {
@@ -1480,12 +1514,12 @@ private struct MangaHubVolumeTile: View {
                 Text(SeriesService.info(for: book).seriesTitle).font(.caption.weight(.semibold)).lineLimit(2).frame(height: 32, alignment: .top)
                 Text(MangaHubLibrary.position(book)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 ProgressView(value: progress).tint(MangaHubStyle.accent)
-                Text(book.fileAvailable ? "%\(Int((progress * 100).rounded())) okundu" : "Dosya bulunamadı").font(.caption2).foregroundStyle(.secondary)
+                Text(book.fileAvailable ? String(localized: "\(Int((progress * 100).rounded()))% read") : String(localized: "File not found")).font(.caption2).foregroundStyle(.secondary)
             }.frame(width: width, alignment: .leading).contentShape(Rectangle())
         }.buttonStyle(.plain).disabled(!book.fileAvailable)
-            .accessibilityLabel("\(book.title), yüzde \(Int((progress * 100).rounded())), \(book.fileAvailable ? "okumak için aç" : "dosya bulunamadı")")
+            .accessibilityLabel(book.fileAvailable ? String(localized: "\(book.title), \(Int((progress * 100).rounded())) percent, open to read") : String(localized: "\(book.title), \(Int((progress * 100).rounded())) percent, file not found"))
             .contextMenu {
-                Button(book.favorite ? "Favorilerden çıkar" : "Favorilere ekle", systemImage: "heart") { store.toggleFavorite(id: book.id) }
+                Button(book.favorite ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"), systemImage: "heart") { store.toggleFavorite(id: book.id) }
                 ForEach(ReadingStatus.allCases) { status in
                     Button(status.label(forBooks: true)) { store.setStatus(id: book.id, status: status) }
                 }
@@ -1500,8 +1534,8 @@ private struct MangaHubRecentVolumes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Rafına yeni gelenler").font(.title2.bold()); Spacer()
-                Button("Tümünü gör", action: showAll).foregroundStyle(MangaHubStyle.accent)
+                Text("New on your shelf").font(.title2.bold()); Spacer()
+                Button("See all", action: showAll).foregroundStyle(MangaHubStyle.accent)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: 18) {
@@ -1524,11 +1558,11 @@ private struct MangaHubActivityView: View {
     var body: some View {
         let data = snapshot
         VStack(alignment: .leading, spacing: 16) {
-            Text("Manga okuma ritmin").font(.title2.bold())
+            Text("Your manga reading rhythm").font(.title2.bold())
             HStack(spacing: 20) {
-                Label("\(data.pages) sayfa", systemImage: "book.pages")
-                Label("\(Int(data.seconds / 60)) dk", systemImage: "clock")
-                Label("\(data.currentStreak) gün seri", systemImage: "flame")
+                Label("\(data.pages) pages", systemImage: "book.pages")
+                Label("\(Int(data.seconds / 60)) min", systemImage: "clock")
+                Label("\(data.currentStreak)-day streak", systemImage: "flame")
             }.font(.caption.weight(.semibold)).foregroundStyle(MangaHubStyle.accent)
                 .frame(maxWidth: .infinity, alignment: .leading)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: sizeClass == .compact ? 1 : 2), spacing: 16) {
@@ -1542,22 +1576,22 @@ private struct MangaHubActivityView: View {
         let pages = data.daily[Calendar.current.startOfDay(for: .now)]?.pages ?? 0
         let target = store.analytics.mangaHub.dailyGoalPages
         return VStack(alignment: .leading, spacing: 18) {
-            Label("Günlük manga hedefin", systemImage: "target").font(.headline)
+            Label("Your daily manga goal", systemImage: "target").font(.headline)
             HStack(spacing: 22) {
                 ZStack {
                     Circle().stroke(MangaHubStyle.accent.opacity(0.12), lineWidth: 9)
                     Circle().trim(from: 0, to: min(1, Double(pages) / Double(max(1, target))))
                         .stroke(MangaHubStyle.accent, style: StrokeStyle(lineWidth: 9, lineCap: .round)).rotationEffect(.degrees(-90))
-                    VStack { Text("\(pages)").font(.title.bold()); Text("/ \(target) sayfa").font(.caption).foregroundStyle(.secondary) }
+                    VStack { Text("\(pages)").font(.title.bold()); Text("/ \(target) pages").font(.caption).foregroundStyle(.secondary) }
                 }.frame(width: 110, height: 110)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(pages >= target ? "Bugünkü hedef tamam!" : "Bugün \(max(0, target - pages)) sayfa kaldı.").font(.headline)
-                    Text("En uzun seri: \(data.longestStreak) gün").font(.caption).foregroundStyle(.secondary)
-                    Text("\(data.activeDays) aktif okuma günü").font(.caption).foregroundStyle(.secondary)
+                    Text(pages >= target ? String(localized: "Today’s goal complete!") : String(localized: "\(max(0, target - pages)) pages left today.")).font(.headline)
+                    Text("Longest streak: \(data.longestStreak) days").font(.caption).foregroundStyle(.secondary)
+                    Text("\(data.activeDays) active reading days").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Stepper("Hedef: \(target) sayfa", value: Binding(get: { target }, set: { store.setMangaDailyGoal($0) }), in: 1...1000, step: 5)
-            Text("Yalnızca manga oturumları sayılır. Oturumu kapattığında takvim güncellenir.")
+            Stepper("Goal: \(target) pages", value: Binding(get: { target }, set: { store.setMangaDailyGoal($0) }), in: 1...1000, step: 5)
+            Text("Only manga sessions count. The calendar updates when you close a session.")
                 .font(.caption).foregroundStyle(.secondary)
             Spacer(minLength: 0)
         }.padding(22).frame(maxWidth: .infinity, minHeight: 340, alignment: .topLeading)
@@ -1581,14 +1615,14 @@ private struct MangaHubCalendar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Button { changeMonth(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Önceki ay")
+                Button { changeMonth(-1) } label: { Image(systemName: "chevron.left") }.accessibilityLabel("Previous month")
                 Spacer()
-                Text(month.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "tr_TR")))).font(.headline)
+                Text(month.formatted(.dateTime.month(.wide).year().locale(Locale.current))).font(.headline)
                 Spacer()
-                Button { changeMonth(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Sonraki ay")
+                Button { changeMonth(1) } label: { Image(systemName: "chevron.right") }.accessibilityLabel("Next month")
             }.foregroundStyle(MangaHubStyle.accent)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
-                ForEach(["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
+                ForEach([String(localized: "Mon"), String(localized: "Tue"), String(localized: "Wed"), String(localized: "Thu"), String(localized: "Fri"), String(localized: "Sat"), String(localized: "Sun")], id: \.self) { Text($0).font(.caption2).foregroundStyle(.secondary) }
                 ForEach(0..<offset, id: \.self) { _ in Color.clear.frame(height: 29) }
                 ForEach(days, id: \.self) { day in
                     let stat = snapshot.daily[calendar.startOfDay(for: day)] ?? DailyReadingStat()
@@ -1599,18 +1633,18 @@ private struct MangaHubCalendar: View {
                             .background(MangaHubStyle.accent.opacity(stat.pages > 0 || stat.seconds > 0 ? min(0.65, 0.18 + Double(stat.pages) / Double(max(1, goal)) * 0.4) : 0.04), in: RoundedRectangle(cornerRadius: 6))
                             .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(calendar.isDate(day, inSameDayAs: selectedDay) ? MangaHubStyle.accent : .clear, lineWidth: 1.5) }
                     }.buttonStyle(.plain)
-                        .accessibilityLabel(day.formatted(.dateTime.day().month().year()) + ", \(stat.pages) manga sayfası, \(Int(stat.seconds / 60)) dakika")
+                        .accessibilityLabel(day.formatted(.dateTime.day().month().year()) + String(localized: ", \(stat.pages) manga pages, \(Int(stat.seconds / 60)) minutes"))
                 }
             }
             let stat = snapshot.daily[calendar.startOfDay(for: selectedDay)] ?? DailyReadingStat()
-            Text(selectedDay.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "tr_TR"))) + ": \(stat.pages) sayfa · \(Int(stat.seconds / 60)) dk · \(snapshot.sessionsByDay[calendar.startOfDay(for: selectedDay)] ?? 0) oturum")
+            Text(selectedDay.formatted(.dateTime.day().month(.wide).locale(Locale.current)) + String(localized: ": \(stat.pages) pages · \(Int(stat.seconds / 60)) min · \(snapshot.sessionsByDay[calendar.startOfDay(for: selectedDay)] ?? 0) sessions"))
                 .font(.caption).foregroundStyle(.secondary)
             HStack {
-                Text("Az").font(.caption2)
+                Text("Less").font(.caption2)
                 ForEach([0.08, 0.25, 0.45, 0.65], id: \.self) { opacity in RoundedRectangle(cornerRadius: 3).fill(MangaHubStyle.accent.opacity(opacity)).frame(width: 16, height: 10) }
-                Text("Çok").font(.caption2)
+                Text("More").font(.caption2)
                 Spacer()
-                Button("Bugün") { month = .now; selectedDay = .now }.font(.caption.weight(.semibold))
+                Button("Today") { month = .now; selectedDay = .now }.font(.caption.weight(.semibold))
             }.foregroundStyle(.secondary)
         }.padding(22).frame(maxWidth: .infinity, minHeight: 340, alignment: .topLeading)
             .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 18))
@@ -1631,9 +1665,9 @@ private struct MangaHubAchievementsView: View {
         let unlocked = store.analytics.mangaHub.unlockedAt
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Manga rozetlerin").font(.title2.bold()); Spacer()
+                Text("Your manga badges").font(.title2.bold()); Spacer()
                 Text("\(MangaBadge.all.filter { unlocked[$0.id] != nil }.count)/\(MangaBadge.all.count)").foregroundStyle(MangaHubStyle.accent)
-                if let showAll { Button("Tümünü gör", action: showAll).foregroundStyle(MangaHubStyle.accent) }
+                if let showAll { Button("See all", action: showAll).foregroundStyle(MangaHubStyle.accent) }
             }
             LazyVGrid(columns: compact ? Array(repeating: GridItem(.flexible(), spacing: 14), count: sizeClass == .compact ? 2 : 4) : [GridItem(.adaptive(minimum: 240), spacing: 14)], spacing: 14) {
                 ForEach(Array(MangaBadge.all.prefix(compact ? 4 : MangaBadge.all.count))) { badge in
@@ -1648,7 +1682,7 @@ private struct MangaHubAchievementsView: View {
                         Text(badge.title).font(.headline)
                         Text(badge.detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         ProgressView(value: earned ? 1 : Double(value) / Double(badge.target)).tint(MangaHubStyle.accent)
-                        Text(earned ? "Kazanıldı" : "\(value) / \(badge.target)").font(.caption2).foregroundStyle(.secondary)
+                        Text(earned ? String(localized: "Earned") : "\(value) / \(badge.target)").font(.caption2).foregroundStyle(.secondary)
                     }.padding(18).frame(maxWidth: .infinity, minHeight: 165, alignment: .topLeading)
                         .background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 16))
                 }
@@ -1665,7 +1699,7 @@ private struct MangaHubStatisticsScreen: View {
                 if !achievementsOnly { MangaHubActivityView(standalone: true) }
                 MangaHubAchievementsView()
             }.padding(26)
-        }.background(MangaHubStyle.ink).navigationTitle(achievementsOnly ? "Manga Başarımları" : "Manga İstatistikleri")
+        }.background(MangaHubStyle.ink).navigationTitle(achievementsOnly ? String(localized: "Manga Achievements") : String(localized: "Manga Statistics"))
     }
 }
 
@@ -1686,31 +1720,31 @@ private struct MangaHubSeriesView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(resolvedSeries.title).font(.title2.bold())
-                    Text("\(volumes.count) dosya · Cilt sırasına göre").font(.caption).foregroundStyle(.secondary)
+                    Text("\(volumes.count) files · By volume order").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Kapat", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
+                Button("Close", systemImage: "xmark") { dismiss() }.labelStyle(.iconOnly)
             }.padding(24)
             if let next = MangaHubLibrary.resume(in: volumes) {
                 Button { reader = DashboardReaderRoute(id: next.id) } label: {
-                    HStack { Image(systemName: "book.pages"); Text(next.lastReadAt == nil ? "Okumaya başla" : "Kaldığın yerden devam et"); Spacer(); Text(MangaHubLibrary.position(next)).lineLimit(1) }
+                    HStack { Image(systemName: "book.pages"); Text(next.lastReadAt == nil ? String(localized: "Start reading") : String(localized: "Pick up where you left off")); Spacer(); Text(MangaHubLibrary.position(next)).lineLimit(1) }
                         .font(.headline).padding(18).background(MangaHubStyle.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                 }.buttonStyle(.plain).foregroundStyle(MangaHubStyle.accent).padding(.horizontal, 24).padding(.bottom, 14)
             }
             HStack {
-                Menu("Seri okuma biçimi", systemImage: "book.pages") {
+                Menu("Series reading style", systemImage: "book.pages") {
                     ForEach(MangaReadingStyle.allCases) { style in
-                        Button(style == .paged ? "Manga · Sağdan sola" : "Webtoon · Dikey kaydırma") {
+                        Button(style == .paged ? String(localized: "Manga · Right to left") : String(localized: "Webtoon · Vertical scrolling")) {
                             if let first = volumes.first { store.applyMangaReadingStyle(style, toSeriesContaining: first.id) }
                         }
                     }
                 }
                 Spacer()
-                if let first = volumes.first { Text(store.readerSettings(for: first.id).mangaReadingStyle.rawValue).font(.caption).foregroundStyle(.secondary) }
+                if let first = volumes.first { Text(store.readerSettings(for: first.id).mangaReadingStyle.localizedName).font(.caption).foregroundStyle(.secondary) }
             }.padding(.horizontal, 24).padding(.bottom, 10)
             let missing = MangaHubLibrary.missingVolumes(in: volumes)
             if !missing.isEmpty {
-                Label("Kütüphanende eksik ciltler: " + missing.prefix(20).map(String.init).joined(separator: ", ") + (missing.count > 20 ? "…" : ""), systemImage: "exclamationmark.triangle")
+                Label(String(localized: "Missing volumes in your library: ") + missing.prefix(20).map(String.init).joined(separator: ", ") + (missing.count > 20 ? "…" : ""), systemImage: "exclamationmark.triangle")
                     .font(.caption).foregroundStyle(.orange).padding(.horizontal, 24).padding(.bottom, 10)
             }
             ScrollView {
@@ -1725,16 +1759,16 @@ private struct MangaHubSeriesView: View {
                                         Text(MangaHubLibrary.position(book)).font(.headline)
                                         Text(book.title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                                         if !MangaHubSearchQuery(searchText).isEmpty && MangaHubSearchQuery(searchText).matches(book) {
-                                            Label("Aramayla eşleşiyor", systemImage: "magnifyingglass").font(.caption2).foregroundStyle(MangaHubStyle.accent)
+                                            Label("Matches search", systemImage: "magnifyingglass").font(.caption2).foregroundStyle(MangaHubStyle.accent)
                                         }
-                                        Text(book.fileAvailable ? book.readingStatus.label(forBooks: true) : "Dosya bulunamadı").font(.caption).foregroundStyle(.secondary)
+                                        Text(book.fileAvailable ? book.readingStatus.label(forBooks: true) : String(localized: "File not found")).font(.caption).foregroundStyle(.secondary)
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.right").foregroundStyle(MangaHubStyle.accent)
                                 }.contentShape(Rectangle())
                             }.buttonStyle(.plain).disabled(!book.fileAvailable)
-                            Button { editingBook = book } label: { Image(systemName: "pencil").padding(8) }.help("Seri ve cilt bilgilerini düzenle")
-                            NavigationLink { BookDetailView(bookID: book.id) } label: { Image(systemName: "info.circle").padding(8) }.help("Dosya bilgileri")
+                            Button { editingBook = book } label: { Image(systemName: "pencil").padding(8) }.help("Edit series and volume details")
+                            NavigationLink { BookDetailView(bookID: book.id) } label: { Image(systemName: "info.circle").padding(8) }.help("File info")
                         }.padding(14).background(MangaHubStyle.surface, in: RoundedRectangle(cornerRadius: 12))
                     }
                 }.padding(24)
@@ -1776,18 +1810,18 @@ private struct BookHubHomeView: View {
                 .background(LinearGradient(colors: [Color(red: 0.29, green: 0.18, blue: 0.10), Color(red: 0.17, green: 0.105, blue: 0.06)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 18))
                 homeBookshelves(books: books)
                 BookHubGoalCard()
-                Button("Hedeflerimi düzenle") { selection = .bookGoals }
+                Button("Edit my goals") { selection = .bookGoals }
                 if books.isEmpty {
-                    ContentUnavailableView("İlk rafını oluştur", systemImage: "books.vertical", description: Text("İçe Aktar ile ilk kitabını rafına ekle."))
+                    ContentUnavailableView("Create your first shelf", systemImage: "books.vertical", description: Text("Use Import to add your first book to your shelf."))
                 }
                 authorShelves(books: books)
-                shelf("Rafına yeni eklenenler", books: recent, section: .recentAdded)
-                metadataShelves("Yayınevlerine göre", groups: BookShelfGroup.groups(in: books, byAuthors: false), icon: "building.2.fill")
+                shelf(String(localized: "Recently added to your shelf"), books: recent, section: .recentAdded)
+                metadataShelves(String(localized: "By publisher"), groups: BookShelfGroup.groups(in: books, byAuthors: false), icon: "building.2.fill")
                 if !books.isEmpty { metadataReview(books: books) }
                 HStack {
-                    Label("Kütüphanen çevrimdışı da yanında", systemImage: "internaldrive")
+                    Label("Your library is with you, even offline", systemImage: "internaldrive")
                     Spacer()
-                    Button("Tüm kitaplar") { selection = .library }
+                    Button("All books") { selection = .library }
                 }
                 .font(.callout).foregroundStyle(amber).padding(18)
             }
@@ -1797,7 +1831,7 @@ private struct BookHubHomeView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Kapat") { selectedShelf = nil }
+                    Button("Close") { selectedShelf = nil }
                 }.padding()
                 DashboardBookCollectionView(title: group.title, books: store.profileLibraryBooks.filter { group.bookIDs.contains($0.id) })
             }.bookHubSurface()
@@ -1809,9 +1843,9 @@ private struct BookHubHomeView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Kapat") { selectedReview = nil }
+                    Button("Close") { selectedReview = nil }
                 }.padding()
-                DashboardBookCollectionView(title: field.rawValue, books: store.profileLibraryBooks.filter { field.needsReview($0) }, emptyMessage: "Bu alanda kontrol edilecek kitap yok.")
+                DashboardBookCollectionView(title: field.title, books: store.profileLibraryBooks.filter { field.needsReview($0) }, emptyMessage: String(localized: "No books to review for this field."))
             }.bookHubSurface()
             #if targetEnvironment(macCatalyst)
             .frame(minWidth: 600, minHeight: 620)
@@ -1832,14 +1866,14 @@ private struct BookHubHomeView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("BOOK HUB", systemImage: "books.vertical.fill")
                 .font(.caption.weight(.semibold)).tracking(3).foregroundStyle(amber)
-            Text("Kütüphanene hoş geldin")
+            Text("Welcome to your library")
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
-            Text("Bir kitap seç, kaldığın yerden devam et.")
+            Text("Choose a book and pick up where you left off.")
                 .foregroundStyle(.secondary)
             HStack(spacing: 24) {
-                Label("\(books.count) kitap", systemImage: "books.vertical")
-                Label("\(books.filter { $0.readingStatus == .reading }.count) okunuyor", systemImage: "book.pages")
-                Label("\(books.filter { $0.readingStatus == .completed }.count) tamamlandı", systemImage: "checkmark.circle")
+                Label("\(books.count) books", systemImage: "books.vertical")
+                Label("\(books.filter { $0.readingStatus == .reading }.count) reading", systemImage: "book.pages")
+                Label("\(books.filter { $0.readingStatus == .completed }.count) completed", systemImage: "checkmark.circle")
             }
             .font(.callout).foregroundStyle(amber).padding(.top, 8)
         }
@@ -1854,10 +1888,10 @@ private struct BookHubHomeView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 5))
                     .shadow(color: .black.opacity(0.35), radius: 5, y: 3)
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("SON OKUNAN").font(.caption2.weight(.semibold)).tracking(2).foregroundStyle(amber)
+                    Text("LAST READ").font(.caption2.weight(.semibold)).tracking(2).foregroundStyle(amber)
                     Text(book.title).font(.system(.headline, design: .serif)).lineLimit(2)
-                    Text("Kaldığın yerden devam et").font(.caption).foregroundStyle(.secondary)
-                    Label("Kitabı aç", systemImage: "book.pages").font(.callout.weight(.semibold)).foregroundStyle(amber)
+                    Text("Pick up where you left off").font(.caption).foregroundStyle(.secondary)
+                    Label("Open book", systemImage: "book.pages").font(.callout.weight(.semibold)).foregroundStyle(amber)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").foregroundStyle(amber)
@@ -1868,21 +1902,21 @@ private struct BookHubHomeView: View {
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Son okunan: \(book.title). Kaldığın yerden aç")
+        .accessibilityLabel("Last read: \(book.title). Open where you left off")
     }
 
     private func metadataReview(books: [ComicBook]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Kitap bilgilerini gözden geçir").font(.system(.title2, design: .serif, weight: .semibold))
-            Text("Bu alanlar isteğe bağlıdır. Bir liste açıp kitap bilgilerini düzenleyebilirsin.")
+            Text("Review book details").font(.system(.title2, design: .serif, weight: .semibold))
+            Text("These fields are optional. Open a list to edit book details.")
                 .font(.caption).foregroundStyle(.secondary)
             ForEach(BookMetadataReviewField.allCases) { field in
                 let count = books.filter { field.needsReview($0) }.count
                 Button { selectedReview = field } label: {
                     HStack {
-                        Text(field.rawValue)
+                        Text(field.title)
                         Spacer()
-                        Text("\(count) kitap").monospacedDigit()
+                        Text("\(count) books").monospacedDigit()
                         Image(systemName: "chevron.right")
                     }.padding(12).background(amber.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 }.buttonStyle(.plain).disabled(count == 0)
@@ -1892,16 +1926,16 @@ private struct BookHubHomeView: View {
 
     private func homeBookshelves(books: [ComicBook]) -> some View {
         let shelves: [(String, String, [ComicBook])] = [
-            ("Okunuyor", "book.pages", books.filter { $0.readingStatus == .reading }),
-            ("Okunacak", "bookmark", books.filter { $0.readingStatus == .toRead }),
-            ("Tamamlandı", "checkmark.circle", books.filter { $0.readingStatus == .completed }),
-            ("Favoriler", "star", books.filter { $0.favorite })
+            (String(localized: "Reading"), "book.pages", books.filter { $0.readingStatus == .reading }),
+            (String(localized: "To Read"), "bookmark", books.filter { $0.readingStatus == .toRead }),
+            (String(localized: "Completed"), "checkmark.circle", books.filter { $0.readingStatus == .completed }),
+            (String(localized: "Favorites"), "star", books.filter { $0.favorite })
         ]
         return VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("Raflarım").font(.system(.title2, design: .serif, weight: .semibold))
+                Text("My Shelves").font(.system(.title2, design: .serif, weight: .semibold))
                 Spacer()
-                Button("Tüm raflar") { selection = .bookShelves }.foregroundStyle(amber)
+                Button("All shelves") { selection = .bookShelves }.foregroundStyle(amber)
             }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 18), GridItem(.flexible(), spacing: 18)], spacing: 18) {
                 ForEach(shelves, id: \.0) { item in
@@ -1918,9 +1952,9 @@ private struct BookHubHomeView: View {
     private func authorShelves(books: [ComicBook]) -> some View {
         let groups = BookShelfGroup.groups(in: books, byAuthors: true)
         return VStack(alignment: .leading, spacing: 16) {
-            Text("Yazarlar").font(.system(.title2, design: .serif, weight: .semibold))
+            Text("Authors").font(.system(.title2, design: .serif, weight: .semibold))
             if groups.isEmpty {
-                Text("Kitaplarına yazar bilgisi eklediğinde burada görünür.").foregroundStyle(.secondary)
+                Text("Authors appear here when you add them to your books.").foregroundStyle(.secondary)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(alignment: .top, spacing: 26) {
@@ -1931,10 +1965,10 @@ private struct BookHubHomeView: View {
                                     Text(group.title).font(.system(.callout, design: .serif, weight: .semibold))
                                         .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
                                         .frame(width: 134, height: 44, alignment: .top).fixedSize(horizontal: false, vertical: true)
-                                    Text("\(group.bookIDs.count) kitap").font(.caption).foregroundStyle(.secondary)
+                                    Text("\(group.bookIDs.count) books").font(.caption).foregroundStyle(.secondary)
                                 }.frame(width: 134).padding(.vertical, 8)
                             }.buttonStyle(.plain)
-                            .accessibilityLabel("\(group.title), \(group.bookIDs.count) kitap")
+                            .accessibilityLabel("\(group.title), \(group.bookIDs.count) books")
                         }
                     }.padding(.horizontal, 4)
                 }
@@ -1948,7 +1982,7 @@ private struct BookHubHomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.system(.title2, design: .serif, weight: .semibold))
             if groups.isEmpty {
-                Text("Kitap bilgilerine bu alanı eklediğinde raflar burada görünür.").foregroundStyle(.secondary)
+                Text("Shelves appear here when you add this field to your book details.").foregroundStyle(.secondary)
             } else {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 12) {
@@ -1956,7 +1990,7 @@ private struct BookHubHomeView: View {
                             Button { selectedShelf = group } label: {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Label(group.title, systemImage: icon).lineLimit(2)
-                                    Text("\(group.bookIDs.count) kitap").font(.caption).foregroundStyle(.secondary)
+                                    Text("\(group.bookIDs.count) books").font(.caption).foregroundStyle(.secondary)
                                 }
                                 .frame(width: 190, alignment: .leading).padding(16)
                                 .background(amber.opacity(0.10), in: RoundedRectangle(cornerRadius: 12))
@@ -1973,10 +2007,10 @@ private struct BookHubHomeView: View {
             HStack {
                 Text(title).font(.system(.title2, design: .serif, weight: .semibold))
                 Spacer()
-                Button("Tümünü gör") { selection = section }.foregroundStyle(amber)
+                Button("See all") { selection = section }.foregroundStyle(amber)
             }
             if books.isEmpty {
-                Text("Bu raf henüz boş.").foregroundStyle(.secondary).padding(.vertical, 20)
+                Text("This shelf is empty.").foregroundStyle(.secondary).padding(.vertical, 20)
             } else {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 20) {
@@ -2016,20 +2050,20 @@ private struct ReadingSummaryStrip: View {
     }
 
     var body: some View {
-        DashboardPanel(title: "OKUMA İSTATİSTİKLERİ") {
+        DashboardPanel(title: String(localized: "READING STATISTICS")) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {
-                    StatTile(icon: "books.vertical.fill", value: "\(store.libraryBooks.count)", label: "Toplam Çizgi Roman", footnote: "koleksiyonunda", tint: accentColor)
-                    StatTile(icon: "book.pages.fill", value: formatNumber(totalPagesRead), label: "Okuduğun Sayfa", footnote: "toplam", tint: .green)
-                    StatTile(icon: "clock.fill", value: shortDuration(totalSeconds), label: "Okuma Süresi", footnote: "toplam", tint: .purple)
-                    StatTile(icon: "calendar", value: shortDuration(weekSeconds), label: "Bu Hafta", footnote: "okuma süresi", tint: .orange)
+                    StatTile(icon: "books.vertical.fill", value: "\(store.libraryBooks.count)", label: String(localized: "Total Comics"), footnote: String(localized: "in your collection"), tint: accentColor)
+                    StatTile(icon: "book.pages.fill", value: formatNumber(totalPagesRead), label: String(localized: "Pages Read"), footnote: String(localized: "total"), tint: .green)
+                    StatTile(icon: "clock.fill", value: shortDuration(totalSeconds), label: String(localized: "Reading Time"), footnote: String(localized: "total"), tint: .purple)
+                    StatTile(icon: "calendar", value: shortDuration(weekSeconds), label: String(localized: "This Week"), footnote: String(localized: "reading time"), tint: .orange)
                     OverallProgressTile(progress: overallProgress)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 10)], spacing: 10) {
-                    StatTile(icon: "books.vertical.fill", value: "\(store.libraryBooks.count)", label: "Toplam Çizgi Roman", footnote: "koleksiyonunda", tint: accentColor)
-                    StatTile(icon: "book.pages.fill", value: formatNumber(totalPagesRead), label: "Okuduğun Sayfa", footnote: "toplam", tint: .green)
-                    StatTile(icon: "clock.fill", value: shortDuration(totalSeconds), label: "Okuma Süresi", footnote: "toplam", tint: .purple)
-                    StatTile(icon: "calendar", value: shortDuration(weekSeconds), label: "Bu Hafta", footnote: "okuma süresi", tint: .orange)
+                    StatTile(icon: "books.vertical.fill", value: "\(store.libraryBooks.count)", label: String(localized: "Total Comics"), footnote: String(localized: "in your collection"), tint: accentColor)
+                    StatTile(icon: "book.pages.fill", value: formatNumber(totalPagesRead), label: String(localized: "Pages Read"), footnote: String(localized: "total"), tint: .green)
+                    StatTile(icon: "clock.fill", value: shortDuration(totalSeconds), label: String(localized: "Reading Time"), footnote: String(localized: "total"), tint: .purple)
+                    StatTile(icon: "calendar", value: shortDuration(weekSeconds), label: String(localized: "This Week"), footnote: String(localized: "reading time"), tint: .orange)
                     OverallProgressTile(progress: overallProgress)
                 }
             }
@@ -2111,9 +2145,9 @@ private struct OverallProgressTile: View {
             .frame(width: 56, height: 56)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("Genel İlerleme").font(.caption).foregroundStyle(.secondary)
-                Text("%\(Int((progress * 100).rounded()))").font(.title2.bold())
-                Text("koleksiyonunun").font(.caption2).foregroundStyle(.tertiary)
+                Text("Overall Progress").font(.caption).foregroundStyle(.secondary)
+                Text("\(Int((progress * 100).rounded()))%").font(.title2.bold())
+                Text("of your collection").font(.caption2).foregroundStyle(.tertiary)
             }
         }
         .padding(12)
@@ -2130,7 +2164,7 @@ private struct ContinueReadingRow: View {
 
     var body: some View {
         if books.isEmpty {
-            EmptyDashboardMessage(icon: "book.pages", text: "Henüz devam ettiğin bir çizgi roman yok.")
+            EmptyDashboardMessage(icon: "book.pages", text: String(localized: "You’re not reading any comics yet."))
                 .frame(height: 300)
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -2152,7 +2186,7 @@ private struct RecentlyAddedGrid: View {
 
     var body: some View {
         if books.isEmpty {
-            EmptyDashboardMessage(icon: "plus.circle", text: "Yeni eklenen çizgi roman yok.")
+            EmptyDashboardMessage(icon: "plus.circle", text: String(localized: "No newly added comics."))
                 .frame(height: 300)
         } else {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
@@ -2199,7 +2233,7 @@ private struct DashboardComicCard: View {
                 store.toggleFavorite(id: book.id)
             } label: {
                 Label(
-                    book.favorite ? "Remove Favorite" : "Add Favorite",
+                    book.favorite ? String(localized: "Remove Favorite") : String(localized: "Add Favorite"),
                     systemImage: book.favorite ? "heart.slash" : "heart"
                 )
             }
@@ -2220,7 +2254,7 @@ private struct DashboardComicCard: View {
                     } label: {
                         HStack {
                             Label(
-                                kind.rawValue,
+                                kind.localizedName,
                                 systemImage: kind.systemImage
                             )
 
@@ -2237,7 +2271,7 @@ private struct DashboardComicCard: View {
                     Button {
                         store.setStatus(id: book.id, status: status)
                     } label: {
-                        Label(status.rawValue, systemImage: status.systemImage)
+                        Label(status.localizedName, systemImage: status.systemImage)
                     }
                 }
             }
@@ -2276,7 +2310,7 @@ private struct DashboardComicCard: View {
             }
 
             if showProgress {
-                Text("%\(book.displayProgressPercent) okundu")
+                Text("\(book.displayProgressPercent)% read")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 ProgressView(value: book.displayProgress)
@@ -2313,7 +2347,7 @@ private struct DashboardMiniComicCard: View {
                     .font(.caption.bold())
                     .foregroundStyle(.white)
                     .lineLimit(2)
-                Text("%\(book.displayProgressPercent)")
+                Text("\(book.displayProgressPercent)%")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -2353,7 +2387,7 @@ private struct ReadingGoalDashboardCard: View {
     @EnvironmentObject var store: LibraryStore
 
     var body: some View {
-        DashboardPanel(title: "OKUMA HEDEFİ") {
+        DashboardPanel(title: String(localized: "READING GOAL")) {
             HStack(spacing: 20) {
                 ZStack {
                     Circle().stroke(.white.opacity(0.08), lineWidth: 11)
@@ -2368,13 +2402,13 @@ private struct ReadingGoalDashboardCard: View {
                 .frame(width: 100, height: 100)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Bugün")
+                    Text("Today")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("\(store.todayStat.pages) sayfa")
+                    Text("\(store.todayStat.pages) pages")
                         .font(.title3.bold())
                         .foregroundStyle(.green)
-                    Text("Hedef: \(store.analytics.dailyGoalPages) sayfa")
+                    Text("Goal: \(store.analytics.dailyGoalPages) pages")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ProgressView(value: store.todayGoalProgress)
@@ -2421,8 +2455,8 @@ private struct ReadingCalendarCard: View {
 
     var body: some View {
         DashboardPanel(
-            title: "OKUMA & ÇİZGİ ROMAN TAKVİMİ",
-            trailing: "Tam Takvim",
+            title: String(localized: "READING & COMICS CALENDAR"),
+            trailing: String(localized: "Full Calendar"),
             action: {
                 calendarOpenDate = .now
                 showFullCalendar = true
@@ -2432,7 +2466,7 @@ private struct ReadingCalendarCard: View {
                 Text(monthTitle.capitalized)
                     .font(.headline)
                 HStack {
-                    ForEach(["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], id: \.self) { day in
+                    ForEach([String(localized: "Mon"), String(localized: "Tue"), String(localized: "Wed"), String(localized: "Thu"), String(localized: "Fri"), String(localized: "Sat"), String(localized: "Sun")], id: \.self) { day in
                         Text(day).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                     }
                 }
@@ -2466,7 +2500,7 @@ private struct ReadingCalendarCard: View {
                         Circle()
                             .fill(next.1.kind.color)
                             .frame(width: 8, height: 8)
-                        Text("Yaklaşan: \(next.1.title)")
+                        Text("Upcoming: \(next.1.title)")
                             .font(.caption.bold())
                             .lineLimit(1)
                         Spacer()
@@ -2477,10 +2511,10 @@ private struct ReadingCalendarCard: View {
                 }
 
                 HStack(spacing: 10) {
-                    calendarLegend("Okuma", color: .green)
-                    calendarLegend("Özel Gün", color: .yellow)
+                    calendarLegend(String(localized: "Reading"), color: .green)
+                    calendarLegend(String(localized: "Special Day"), color: .yellow)
                     Spacer()
-                    Text("Takvime dokun: tüm ayları ve yılları aç")
+                    Text("Tap the calendar to open all months and years")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -2497,11 +2531,11 @@ private struct ReadingCalendarCard: View {
                         .environmentObject(store)
                         .padding(18)
                 }
-                .comicHubSurface().navigationTitle("Okuma & Çizgi Roman Takvimi")
+                .comicHubSurface().navigationTitle("Reading & Comics Calendar")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Kapat") {
+                        Button("Close") {
                             showFullCalendar = false
                         }
                     }
@@ -2553,7 +2587,7 @@ private struct PublisherCategoriesCard: View {
     }
 
     var body: some View {
-        DashboardPanel(title: "KATEGORİLER", trailing: "Tümünü Gör") {} content: {
+        DashboardPanel(title: String(localized: "CATEGORIES"), trailing: String(localized: "See All")) {} content: {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                 ForEach(Array(publishers.indices), id: \.self) { index in
                     let item = publishers[index]
@@ -2593,28 +2627,28 @@ private struct PublisherCategoriesCard: View {
                 else if low.contains("image") { publisher = "Image Comics" }
                 else if low.contains("dark horse") { publisher = "Dark Horse" }
                 else if low.contains("boom") { publisher = "BOOM! Studios" }
-                else { publisher = "Diğer" }
+                else { publisher = String(localized: "Other") }
                 result[publisher, default: 0] += 1
             }
             return result
         }.value
         guard !Task.isCancelled else { return }
 
-        let order = ["DC Comics", "Marvel", "Image Comics", "Dark Horse", "BOOM! Studios", "Diğer"]
+        let order = ["DC Comics", "Marvel", "Image Comics", "Dark Horse", "BOOM! Studios", String(localized: "Other")]
         publishers = order.map { name in
             (name: name, count: counts[name, default: 0], icon: publisherIcon(name))
         }
     }
 
     private func normalizedPublisher(_ raw: String?) -> String {
-        guard let raw else { return "Diğer" }
+        guard let raw else { return String(localized: "Other") }
         let low = raw.lowercased()
         if low.contains("dc") { return "DC Comics" }
         if low.contains("marvel") { return "Marvel" }
         if low.contains("image") { return "Image Comics" }
         if low.contains("dark horse") { return "Dark Horse" }
         if low.contains("boom") { return "BOOM! Studios" }
-        return "Diğer"
+        return String(localized: "Other")
     }
 
     private func publisherIcon(_ name: String) -> String {
@@ -2720,7 +2754,7 @@ private struct DashboardBookCollectionView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
                         if showsQuickFilters {
-                            Picker(store.activeReaderProfile == .books ? "Okuma filtresi" : "Library Filter", selection: $quickFilter) {
+                            Picker(store.activeReaderProfile == .books ? String(localized: "Reading filter") : String(localized: "Library Filter"), selection: $quickFilter) {
                                 ForEach(LibraryQuickFilter.allCases) { filter in
                                     Text(filter.label(forBooks: store.activeReaderProfile == .books)).tag(filter)
                                 }
@@ -2735,7 +2769,7 @@ private struct DashboardBookCollectionView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(title)
                                         .font(.largeTitle.bold())
-                                    Text("\(displayedBooks.count) \(store.activeReaderProfile == .books ? "kitap" : (store.activeReaderProfile == .manga ? "manga dosyası" : "çizgi roman"))")
+                                    Text(store.activeReaderProfile == .books ? String(localized: "\(displayedBooks.count) books") : (store.activeReaderProfile == .manga ? String(localized: "\(displayedBooks.count) manga files") : String(localized: "\(displayedBooks.count) comics")))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -2759,9 +2793,9 @@ private struct DashboardBookCollectionView: View {
 
                         if store.activeReaderProfile == .books {
                             HStack {
-                                Text("Sıralama").foregroundStyle(.secondary)
-                                Picker("Sıralama", selection: $bookSortRaw) {
-                                    ForEach(BookLibrarySort.allCases) { sort in Text(sort.rawValue).tag(sort.rawValue) }
+                                Text("Sort").foregroundStyle(.secondary)
+                                Picker("Sort", selection: $bookSortRaw) {
+                                    ForEach(BookLibrarySort.allCases) { sort in Text(sort.title).tag(sort.rawValue) }
                                 }.pickerStyle(.menu)
                                 Spacer()
                             }.padding(.horizontal, 20)
@@ -2770,7 +2804,7 @@ private struct DashboardBookCollectionView: View {
                         if displayedBooks.isEmpty {
                             EmptyDashboardMessage(
                                 icon: "books.vertical",
-                                text: showsQuickFilters && quickFilter != .all ? (store.activeReaderProfile == .books ? "Seçili filtreye uyan kitap bulunamadı." : "Seçili filtreye uyan dosya bulunamadı.") : (emptyMessage ?? (store.activeReaderProfile == .books ? "Bu bölümde henüz kitap yok." : (store.activeReaderProfile == .manga ? "Bu rafta henüz manga yok." : "Bu bölümde henüz çizgi roman yok.")))
+                                text: showsQuickFilters && quickFilter != .all ? (store.activeReaderProfile == .books ? String(localized: "No books match the selected filter.") : String(localized: "No files match the selected filter.")) : (emptyMessage ?? (store.activeReaderProfile == .books ? String(localized: "No books in this section yet.") : (store.activeReaderProfile == .manga ? String(localized: "No manga on this shelf yet.") : String(localized: "No comics in this section yet."))))
                             )
                             .padding(.top, ComicPortPlatform.isMac ? 60 : 100)
                         } else if store.activeReaderProfile == .books {
@@ -2865,14 +2899,14 @@ private struct DashboardStatisticsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("İstatistikler").font(.largeTitle.bold())
+                Text("Statistics").font(.largeTitle.bold())
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 14)], spacing: 14) {
-                    DetailStatCard(icon: "book.pages.fill", title: "Okunan Sayfa", value: formatNumber(totalPages), tint: .green)
-                    DetailStatCard(icon: "clock.fill", title: "Toplam Süre", value: shortDuration(totalSeconds), tint: .purple)
-                    DetailStatCard(icon: "rectangle.stack.fill", title: "Okuma Oturumu", value: "\(sessions)", tint: .blue)
-                    DetailStatCard(icon: "checkmark.circle.fill", title: "Tamamlanan", value: "\(store.books(with: .completed).count)", tint: .orange)
-                    DetailStatCard(icon: "heart.fill", title: "Favori", value: "\(store.libraryBooks.filter { $0.favorite }.count)", tint: .pink)
-                    DetailStatCard(icon: "trophy.fill", title: "Başarımlar", value: "\(store.achievementProfile.unlockedIDs.count) / \(AchievementCatalog.all.count)", tint: .yellow)
+                    DetailStatCard(icon: "book.pages.fill", title: String(localized: "Pages Read"), value: formatNumber(totalPages), tint: .green)
+                    DetailStatCard(icon: "clock.fill", title: String(localized: "Total Time"), value: shortDuration(totalSeconds), tint: .purple)
+                    DetailStatCard(icon: "rectangle.stack.fill", title: String(localized: "Reading Sessions"), value: "\(sessions)", tint: .blue)
+                    DetailStatCard(icon: "checkmark.circle.fill", title: String(localized: "Completed"), value: "\(store.books(with: .completed).count)", tint: .orange)
+                    DetailStatCard(icon: "heart.fill", title: String(localized: "Favorites"), value: "\(store.libraryBooks.filter { $0.favorite }.count)", tint: .pink)
+                    DetailStatCard(icon: "trophy.fill", title: String(localized: "Achievements"), value: "\(store.achievementProfile.unlockedIDs.count) / \(AchievementCatalog.all.count)", tint: .yellow)
                 }
                 ReadingCalendarCard()
             }
@@ -2915,15 +2949,15 @@ private struct DashboardHistoryView: View {
         NavigationStack {
             List {
                 if store.analytics.history.isEmpty {
-                    ContentUnavailableView("Henüz okuma geçmişi yok", systemImage: "clock.arrow.circlepath")
+                    ContentUnavailableView("No reading history yet", systemImage: "clock.arrow.circlepath")
                         .listRowBackground(Color.clear)
                 } else {
                     ForEach(store.analytics.history) { entry in
                         VStack(alignment: .leading, spacing: 5) {
                             Text(store.bookTitle(for: entry.bookID)).font(.headline)
-                            Text("Sayfa \(entry.startPage + 1) → \(entry.endPage + 1) • \(entry.pagesRead) sayfa")
+                            Text("Page \(entry.startPage + 1) → \(entry.endPage + 1) • \(entry.pagesRead) pages")
                                 .font(.subheadline).foregroundStyle(.secondary)
-                            Text("\(entry.date.formatted(date: .abbreviated, time: .shortened)) • \(shortDuration(entry.seconds))")
+                            Text(verbatim: "\(entry.date.formatted(date: .abbreviated, time: .shortened)) • \(shortDuration(entry.seconds))")
                                 .font(.caption).foregroundStyle(.tertiary)
                         }
                         .padding(.vertical, 5)
@@ -2932,7 +2966,7 @@ private struct DashboardHistoryView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .comicHubSurface().navigationTitle("Okuma Geçmişi")
+            .comicHubSurface().navigationTitle("Reading History")
         }
     }
 }
@@ -2945,7 +2979,7 @@ private struct DashboardSavedView: View {
         NavigationStack {
             ScrollView {
                 if savedBooks.isEmpty {
-                    EmptyDashboardMessage(icon: "archivebox", text: store.activeReaderProfile == .books ? "Arşivlenmiş veya cihazdan kaldırılmış kitap yok." : "Arşivlenmiş veya cihazdan kaldırılmış çizgi roman yok.")
+                    EmptyDashboardMessage(icon: "archivebox", text: store.activeReaderProfile == .books ? String(localized: "No archived or removed books.") : String(localized: "No archived or removed comics."))
                         .padding(.top, 100)
                 } else {
                     LazyVStack(spacing: 12) {
@@ -2960,9 +2994,9 @@ private struct DashboardSavedView: View {
                                     .opacity(book.fileAvailable ? 1 : 0.48)
                                 VStack(alignment: .leading, spacing: 5) {
                                     Text(book.displayTitle).font(.headline)
-                                    Text(book.fileAvailable ? (book.isArchived ? "Arşivlendi" : "Kütüphane dışında") : "Cihazda değil")
+                                    Text(book.fileAvailable ? (book.isArchived ? String(localized: "Archived") : String(localized: "Not in library")) : String(localized: "Not on device"))
                                         .font(.caption).foregroundStyle(.secondary)
-                                    Text("%\(book.displayProgressPercent) • \(book.readingStatus.rawValue)")
+                                    Text("\(book.displayProgressPercent)% • \(book.readingStatus.localizedName)")
                                         .font(.caption2).foregroundStyle(.tertiary)
                                 }
                                 Spacer()
@@ -2976,7 +3010,7 @@ private struct DashboardSavedView: View {
                     .padding()
                 }
             }
-            .comicHubSurface().navigationTitle("Kaydedilenler")
+            .comicHubSurface().navigationTitle("Saved")
         }
     }
 }
@@ -2991,38 +3025,38 @@ private struct DashboardSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Okuma") {
+                Section("Reading") {
                     if store.activeReaderProfile == .manga {
-                        Stepper("Günlük manga hedefi: \(store.analytics.mangaHub.dailyGoalPages) sayfa", value: Binding(
+                        Stepper("Daily manga goal: \(store.analytics.mangaHub.dailyGoalPages) pages", value: Binding(
                             get: { store.analytics.mangaHub.dailyGoalPages },
                             set: { store.setMangaDailyGoal($0) }
                         ), in: 1...1000, step: 5)
                     } else {
-                    Stepper("Günlük hedef: \(store.analytics.dailyGoalPages) sayfa", value: Binding(
+                    Stepper("Daily goal: \(store.analytics.dailyGoalPages) pages", value: Binding(
                         get: { store.analytics.dailyGoalPages },
                         set: { store.setDailyGoal($0) }
                     ), in: 1...1000, step: 5)
                     }
 
-                    Toggle("Sonraki sayıyı otomatik aç", isOn: Binding(
+                    Toggle("Open next issue automatically", isOn: Binding(
                         get: { store.autoOpenNextIssue },
                         set: { store.setAutoOpenNextIssue($0) }
                     ))
                     .tint(accentColor)
 
-                    Toggle("Guided Panel View'u varsayılan kullan", isOn: Binding(
+                    Toggle("Use Guided Panel View by default", isOn: Binding(
                         get: { store.guidedPanelModeEnabled },
                         set: { store.setGuidedPanelModeEnabled($0) }
                     ))
                     .tint(accentColor)
 
-                    Text("Bir seri algılandığında son sayfaya ulaştıktan sonra sonraki sayı otomatik açılabilir.")
+                    Text("When a series is detected, the next issue can open automatically after you reach the last page.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
 
                 if store.activeReaderProfile == .comics {
-                    Section("Özel temalar") {
+                    Section("Special themes") {
                         ForEach(ComicHubSceneTheme.allCases) { option in
                             Button {
                                 comicSceneTheme = option.rawValue
@@ -3041,15 +3075,15 @@ private struct DashboardSettingsView: View {
                                 }.padding(.vertical, 8).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(option.title), \(comicSceneTheme == option.rawValue ? "seçili" : "temayı uygula")")
+                            .accessibilityLabel(comicSceneTheme == option.rawValue ? String(localized: "\(option.title), selected") : String(localized: "\(option.title), apply theme"))
                         }
-                        Text("Comic Hub görünümüne uygulanır. Tema sahneleri uygulama için özgün olarak hazırlanmıştır.")
+                        Text("Applies to the Comic Hub look. Theme scenes were created originally for the app.")
                             .font(.caption).foregroundStyle(.secondary)
                     }.comicHubRowSurface()
                 }
 
                 if store.activeReaderProfile == .manga {
-                    Section("Manga Hub temaları") {
+                    Section("Manga Hub themes") {
                         ForEach(MangaHubSceneTheme.allCases) { option in
                             Button { mangaSceneTheme = option.rawValue } label: {
                                 HStack(spacing: 14) {
@@ -3066,14 +3100,14 @@ private struct DashboardSettingsView: View {
                                     }
                                 }.padding(.vertical, 6).contentShape(Rectangle())
                             }.buttonStyle(.plain)
-                                .accessibilityLabel("\(option.title), \(mangaSceneTheme == option.rawValue ? "seçili" : "temayı uygula")")
+                                .accessibilityLabel(mangaSceneTheme == option.rawValue ? String(localized: "\(option.title), selected") : String(localized: "\(option.title), apply theme"))
                         }
-                        Text("Manga Hub için özgün manzaralar. Menüleri ve kütüphaneyi değiştirir; okuduğun sayfaların görünümünü korur.")
+                        Text("Original scenes for Manga Hub. They change menus and the library but keep the look of the pages you read.")
                             .font(.caption).foregroundStyle(.secondary)
                     }.comicHubRowSurface()
                 }
 
-                Section("Veri & Güvenlik") {
+                Section("Data & Security") {
                     NavigationLink {
                         BackupRestoreView()
                             .environmentObject(store)
@@ -3082,25 +3116,25 @@ private struct DashboardSettingsView: View {
                         Label("Backup & Restore", systemImage: "externaldrive.badge.icloud")
                     }
 
-                    LabeledContent("Okuma oturumu", value: "\(store.analytics.history.count)")
-                    LabeledContent("Notlu sayfa", value: "\(store.annotationPageCount)")
+                    LabeledContent("Reading sessions", value: "\(store.analytics.history.count)")
+                    LabeledContent("Annotated pages", value: "\(store.annotationPageCount)")
                     LabeledContent("My Panels", value: "\(store.savedPanels.count)")
                     LabeledContent("Reading Journal", value: "\(store.readingJournalEntries.count)")
                     if let occasion = ComicRecommendationOccasion.upcoming() {
                         LabeledContent(
-                            "Öneri modu",
+                            "Suggestion mode",
                             value: occasion.daysAway == 0
                                 ? occasion.title
-                                : "\(occasion.title) • \(occasion.daysAway) gün"
+                                : String(localized: "\(occasion.title) • \(occasion.daysAway) days")
                         )
                     } else {
-                        LabeledContent("Öneri modu", value: "Kişisel")
+                        LabeledContent("Suggestion mode", value: "Personal")
                     }
                 }.comicHubRowSurface()
 
-                Section("Depolama") {
+                Section("Storage") {
                     Label("Storage Optimizer", systemImage: "internaldrive")
-                    Text("Çizgi roman detayından PDF/arşiv için cihaz üzerinde depolama optimizasyonu yapabilirsin. Orijinal dosya yeni kopya doğrulanmadan değiştirilmez.")
+                    Text("From a comic’s details, you can optimize on-device storage for PDFs and archives. The original file isn’t replaced until the new copy is verified.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
@@ -3121,17 +3155,34 @@ private struct DashboardSettingsView: View {
                         .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
 
-                Section("Hakkında") {
+                AppLanguageSettingsSection().comicHubRowSurface()
+
+                Section("About") {
                     LabeledContent("Platform", value: ComicPortPlatform.displayName)
                     LabeledContent("Codebase", value: ComicPortPlatform.sharedCodebaseMessage)
-                    LabeledContent("Sürüm", value: "2.3 · Stage 21.1 · Book Hub Foundation")
-                    LabeledContent("Başarım", value: "\(AchievementCatalog.all.count)")
-                    LabeledContent("Yerel katalog", value: "\(LocalComicDatabase.records.count) kayıt")
+                    LabeledContent("Version", value: Self.appVersionString)
+                    LabeledContent("Achievements", value: "\(AchievementCatalog.all.count)")
+                    LabeledContent("Local catalog", value: "\(LocalComicDatabase.records.count) records")
+                    NavigationLink {
+                        AcknowledgementsView()
+                    } label: {
+                        Label("Acknowledgements", systemImage: "doc.text")
+                    }
+                    Text("Reader Hub is not affiliated with or endorsed by any publisher. Trademarks belong to their owners.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }.comicHubRowSurface()
             }
             .scrollContentBackground(.hidden)
-            .comicHubSurface().navigationTitle("Ayarlar")
+            .comicHubSurface().navigationTitle("Settings")
         }
+    }
+
+    private static var appVersionString: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }
 
@@ -3224,8 +3275,8 @@ private struct ComicPortDiagnosticsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(
                     value.missingFiles == 0
-                        ? "Core library looks healthy"
-                        : "\(value.missingFiles) missing-file record(s)"
+                        ? String(localized: "Core library looks healthy")
+                        : String(localized: "\(value.missingFiles) missing-file record(s)")
                 )
                 .font(.title3.bold())
 
@@ -3263,12 +3314,12 @@ private struct ComicPortDiagnosticsView: View {
                 .font(.title3.bold())
 
             diagnosticRows([
-                ("Library comics", "\(value.libraryBooks)"),
-                ("Available files", "\(value.availableFiles)"),
-                ("Missing files", "\(value.missingFiles)"),
-                ("Smart Collections", "\(value.smartCollections)"),
-                ("Source folders", "\(value.sourceFolders)"),
-                ("Reading sessions", "\(value.historyEntries)")
+                (String(localized: "Library comics"), "\(value.libraryBooks)"),
+                (String(localized: "Available files"), "\(value.availableFiles)"),
+                (String(localized: "Missing files"), "\(value.missingFiles)"),
+                (String(localized: "Smart Collections"), "\(value.smartCollections)"),
+                (String(localized: "Source folders"), "\(value.sourceFolders)"),
+                (String(localized: "Reading sessions"), "\(value.historyEntries)")
             ])
         }
         .comicPortDiagnosticCard()
@@ -3285,13 +3336,13 @@ private struct ComicPortDiagnosticsView: View {
             .font(.title3.bold())
 
             diagnosticRows([
-                ("Comic files", formatBytes(value.bookBytes)),
-                ("Covers", formatBytes(value.coverBytes)),
-                ("Search index", formatBytes(value.searchBytes)),
-                ("Book info", formatBytes(value.infoBytes)),
-                ("Notes", formatBytes(value.noteBytes)),
-                ("My Panels", formatBytes(value.panelBytes)),
-                ("Reader Hub documents total", formatBytes(value.documentBytes))
+                (String(localized: "Comic files"), formatBytes(value.bookBytes)),
+                (String(localized: "Covers"), formatBytes(value.coverBytes)),
+                (String(localized: "Search index"), formatBytes(value.searchBytes)),
+                (String(localized: "Book info"), formatBytes(value.infoBytes)),
+                (String(localized: "Notes"), formatBytes(value.noteBytes)),
+                (String(localized: "My Panels"), formatBytes(value.panelBytes)),
+                (String(localized: "Reader Hub documents total"), formatBytes(value.documentBytes))
             ])
         }
         .comicPortDiagnosticCard()
@@ -3308,22 +3359,22 @@ private struct ComicPortDiagnosticsView: View {
             .font(.title3.bold())
 
             diagnosticRows([
-                ("Platform", ComicPortPlatform.displayName),
-                ("Finder / Open With", "PDF + comic archives"),
+                (String(localized: "Platform"), ComicPortPlatform.displayName),
+                (String(localized: "Finder / Open With"), String(localized: "PDF + comic archives")),
                 (
-                    "Local Sources",
+                    String(localized: "Local Sources"),
                     value.sourceFolders > 0
-                        ? "Configured"
-                        : "Optional"
+                        ? String(localized: "Configured")
+                        : String(localized: "Optional")
                 ),
                 (
-                    "Sync Folder",
+                    String(localized: "Sync Folder"),
                     value.syncConfigured
-                        ? "Configured"
-                        : "Optional"
+                        ? String(localized: "Configured")
+                        : String(localized: "Optional")
                 ),
-                ("WidgetKit", "Paused"),
-                ("Reader Hub server", "Not used")
+                ("WidgetKit", String(localized: "Paused")),
+                (String(localized: "Reader Hub server"), String(localized: "Not used"))
             ])
         }
         .comicPortDiagnosticCard()
@@ -3344,7 +3395,7 @@ private struct ComicPortDiagnosticsView: View {
                     Task {
                         let freed = await store.performSafeCacheCleanup()
                         actionMessage =
-                            "Freed \(formatBytes(freed)) from safe caches."
+                            String(localized: "Freed \(formatBytes(freed)) from safe caches.")
                         await refresh()
                     }
                 } label: {
@@ -3358,7 +3409,7 @@ private struct ComicPortDiagnosticsView: View {
                     UIPasteboard.general.string =
                         supportReport(value)
                     actionMessage =
-                        "Support report copied to clipboard."
+                        String(localized: "Support report copied to clipboard.")
                 } label: {
                     Label(
                         "Copy Support Report",
@@ -3371,7 +3422,7 @@ private struct ComicPortDiagnosticsView: View {
                     UIApplication.shared.open(store.booksURL)
                 } label: {
                     Label(
-                        "Open Library Folder",
+                        "Show Library Folder in Finder",
                         systemImage: "folder"
                     )
                 }
@@ -3650,7 +3701,7 @@ private struct StorageSidebarCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Depolama").font(.subheadline.bold())
+                Text("Storage").font(.subheadline.bold())
                 Spacer()
                 Image(systemName: "gearshape")
                     .font(.caption)
@@ -3662,13 +3713,13 @@ private struct StorageSidebarCard: View {
                     Circle().trim(from: 0, to: usedRatio)
                         .stroke(accentColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                         .rotationEffect(.degrees(-90))
-                    Text("%\(Int((usedRatio * 100).rounded()))").font(.caption2.bold())
+                    Text("\(Int((usedRatio * 100).rounded()))%").font(.caption2.bold())
                 }
                 .frame(width: 52, height: 52)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(byteString(libraryBytes)).font(.caption.bold())
-                    Text("kütüphane").font(.caption2).foregroundStyle(.secondary)
-                    Text("\(byteString(availableCapacity)) boş").font(.caption2).foregroundStyle(.tertiary)
+                    Text("library").font(.caption2).foregroundStyle(.secondary)
+                    Text("\(byteString(availableCapacity)) free").font(.caption2).foregroundStyle(.tertiary)
                 }
             }
         }
@@ -3767,13 +3818,13 @@ private struct ComicPortSmartCollectionsView: View {
 
                             NavigationLink {
                                 DashboardBookCollectionView(
-                                    title: collection.rawValue,
+                                    title: collection.localizedName,
                                     books: books
                                 )
                             } label: {
                                 smartCollectionCard(
-                                    title: collection.rawValue,
-                                    subtitle: "\(books.count) comics",
+                                    title: collection.localizedName,
+                                    subtitle: String(localized: "\(books.count) comics"),
                                     icon: collection.systemImage,
                                     emphasized: false
                                 )
@@ -3834,7 +3885,7 @@ private struct ComicPortSmartCollectionsView: View {
                                 } label: {
                                     smartCollectionCard(
                                         title: collection.name,
-                                        subtitle: "\(books.count) comics",
+                                        subtitle: String(localized: "\(books.count) comics"),
                                         icon: "slider.horizontal.3",
                                         emphasized: true
                                     )
@@ -3948,7 +3999,7 @@ private struct ComicPortCreateSmartCollectionView: View {
                     ) {
                         Text("Any").tag("Any")
                         ForEach(ReadingStatus.allCases) { option in
-                            Text(option.rawValue)
+                            Text(option.localizedName)
                                 .tag(option.rawValue)
                         }
                     }
@@ -3960,8 +4011,8 @@ private struct ComicPortCreateSmartCollectionView: View {
                         ForEach(0...5, id: \.self) { rating in
                             Text(
                                 rating == 0
-                                    ? "Any"
-                                    : "\(rating)+ stars"
+                                    ? String(localized: "Any")
+                                    : String(localized: "\(rating)+ stars")
                             )
                             .tag(rating)
                         }
@@ -3970,7 +4021,7 @@ private struct ComicPortCreateSmartCollectionView: View {
                     Picker("Format", selection: $format) {
                         ForEach(ComicPortSmartFormat.allCases) {
                             option in
-                            Text(option.rawValue).tag(option)
+                            Text(option.localizedName).tag(option)
                         }
                     }
 
@@ -4274,8 +4325,8 @@ private struct ComicPortSourcesSyncView: View {
                 } label: {
                     Label(
                         store.syncLocation == nil
-                            ? "Choose Folder"
-                            : "Change Folder",
+                            ? String(localized: "Choose Folder")
+                            : String(localized: "Change Folder"),
                         systemImage: "folder"
                     )
                 }
@@ -4512,7 +4563,7 @@ private struct ComicPortLibraryToolsView: View {
                         Button {
                             Task { await refresh() }
                         } label: {
-                            Label(scanning ? "Scanning…" : "Refresh", systemImage: "arrow.clockwise")
+                            Label(scanning ? String(localized: "Scanning…") : String(localized: "Refresh"), systemImage: "arrow.clockwise")
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(scanning)
@@ -4606,15 +4657,15 @@ private struct ComicPortCommandPalette: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
-                    paletteButton("Import Comics", "square.and.arrow.down") { showImporter = true; dismiss() }
-                    paletteButton("Library", "books.vertical.fill") { selection = .library; dismiss() }
-                    paletteButton("Smart Collections", "rectangle.3.group.fill") { selection = .smartCollections; dismiss() }
-                    paletteButton("Library Tools", "wrench.and.screwdriver.fill") { selection = .libraryTools; dismiss() }
-                    paletteButton("Sources & Sync", "externaldrive") { selection = .sourcesSync; dismiss() }
-                    paletteButton("Settings", "gearshape") { selection = .settings; dismiss() }
+                    paletteButton(String(localized: "Import Comics"), "square.and.arrow.down") { showImporter = true; dismiss() }
+                    paletteButton(String(localized: "Library"), "books.vertical.fill") { selection = .library; dismiss() }
+                    paletteButton(String(localized: "Smart Collections"), "rectangle.3.group.fill") { selection = .smartCollections; dismiss() }
+                    paletteButton(String(localized: "Library Tools"), "wrench.and.screwdriver.fill") { selection = .libraryTools; dismiss() }
+                    paletteButton(String(localized: "Sources & Sync"), "externaldrive") { selection = .sourcesSync; dismiss() }
+                    paletteButton(String(localized: "Settings"), "gearshape") { selection = .settings; dismiss() }
 
                     Divider().opacity(0.16).padding(.vertical, 6)
-                    Text(query.isEmpty ? "RECENT" : "COMICS")
+                    Text(query.isEmpty ? String(localized: "RECENT") : String(localized: "COMICS"))
                         .font(.caption.bold()).foregroundStyle(.secondary)
                     ForEach(matchingBooks) { book in
                         paletteButton(book.title, "book.closed") {
@@ -4653,11 +4704,11 @@ private struct DashboardBottomBar: View {
     @Binding var selection: DashboardSection
 
     private let tabs: [(DashboardSection, String, String)] = [
-        (.home, "Ana Sayfa", "house.fill"),
-        (.library, "Kütüphane", "books.vertical.fill"),
-        (.characters, "Karakterler", "person.3.fill"),
-        (.achievements, "Başarımlar", "trophy.fill"),
-        (.settings, "Ayarlar", "gearshape.fill")
+        (.home, String(localized: "Home"), "house.fill"),
+        (.library, String(localized: "Library"), "books.vertical.fill"),
+        (.characters, String(localized: "Characters"), "person.3.fill"),
+        (.achievements, String(localized: "Achievements"), "trophy.fill"),
+        (.settings, String(localized: "Settings"), "gearshape.fill")
     ]
 
     var body: some View {
@@ -4696,8 +4747,8 @@ func shortDuration(_ seconds: TimeInterval) -> String {
     let totalMinutes = Int(seconds) / 60
     let hours = totalMinutes / 60
     let minutes = totalMinutes % 60
-    if hours > 0 { return "\(hours)sa \(minutes)dk" }
-    return "\(minutes)dk"
+    if hours > 0 { return String(localized: "\(hours)h \(minutes)m") }
+    return String(localized: "\(minutes)m")
 }
 
 private func byteString(_ bytes: Int64) -> String {
@@ -4719,7 +4770,7 @@ struct BookHubShelfPanel: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Label(title, systemImage: icon)
                         .font(.system(.title3, design: .serif, weight: .semibold)).lineLimit(2)
-                    Text("\(books.count) kitap").font(.caption).foregroundStyle(gold)
+                    Text("\(books.count) books").font(.caption).foregroundStyle(gold)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(gold)
@@ -4760,7 +4811,7 @@ struct BookHubShelfPanel: View {
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(gold.opacity(0.23)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(books.count) kitap")
+        .accessibilityLabel("\(title), \(books.count) books")
     }
 }
 
@@ -4807,20 +4858,20 @@ enum ComicHubSceneTheme: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .city: return "Kızıl Şehir"
-        case .cavern: return "Gece Mağarası"
-        case .workshop: return "Kıyı Atölyesi"
-        case .forest: return "Kayıp Orman"
-        case .manor: return "Altın Salon"
+        case .city: return String(localized: "Crimson City")
+        case .cavern: return String(localized: "Night Cavern")
+        case .workshop: return String(localized: "Shore Workshop")
+        case .forest: return String(localized: "Lost Forest")
+        case .manor: return String(localized: "Golden Hall")
         }
     }
     var detail: String {
         switch self {
-        case .city: return "Gece silüeti · lacivert ve kızıl"
-        case .cavern: return "Yeraltı komuta merkezi · kömür ve buz mavisi"
-        case .workshop: return "Çizgi roman atölyesi ve boş sergileme bölmeleri · kırmızı ve altın"
-        case .forest: return "Sarmaşıklar arasında unutulmuş bir uçak · yosun ve zümrüt"
-        case .manor: return "Şömine, gece şehri ve gökyüzünde Comic Hub · sarı ve altın"
+        case .city: return String(localized: "Night skyline · navy and crimson")
+        case .cavern: return String(localized: "Underground command center · charcoal and ice blue")
+        case .workshop: return String(localized: "Comic workshop and empty display cases · red and gold")
+        case .forest: return String(localized: "A forgotten plane among the vines · moss and emerald")
+        case .manor: return String(localized: "Fireplace, night city and Comic Hub in the sky · yellow and gold")
         }
     }
     var symbol: String {
@@ -4834,20 +4885,20 @@ enum ComicHubSceneTheme: String, CaseIterable, Identifiable {
     }
     var headline: String {
         switch self {
-        case .city: return "HER SAYFADA\nYENİ BİR EVREN."
-        case .cavern: return "HİKÂYELERİNİN\nGİZLİ ÜSSÜ."
-        case .workshop: return "YENİ FİKİRLER.\nYENİ EVRENLER."
-        case .forest: return "HER HİKÂYE\nBİR KEŞİF."
-        case .manor: return "ŞEHRİN IŞIKLARI.\nSENİN HİKÂYELERİN."
+        case .city: return String(localized: "A NEW UNIVERSE\nON EVERY PAGE.")
+        case .cavern: return String(localized: "THE SECRET BASE\nOF YOUR STORIES.")
+        case .workshop: return String(localized: "NEW IDEAS.\nNEW UNIVERSES.")
+        case .forest: return String(localized: "EVERY STORY\nA DISCOVERY.")
+        case .manor: return String(localized: "CITY LIGHTS.\nYOUR STORIES.")
         }
     }
     var subtitle: String {
         switch self {
-        case .city: return "Kahramanların, hikâyelerin, kendi koleksiyonun."
-        case .cavern: return "Dışarıda gece. İçeride keşfedilecek evrenler."
-        case .workshop: return "Ufukta okyanus. Tezgâhında bir sonraki hikâye."
-        case .forest: return "Yeşilin derinliklerinde, keşfedilmeyi bekleyen evrenler."
-        case .manor: return "Şöminenin sıcaklığında, bir sonraki sayfaya."
+        case .city: return String(localized: "Your heroes, your stories, your own collection.")
+        case .cavern: return String(localized: "Night outside. Universes to explore inside.")
+        case .workshop: return String(localized: "The ocean on the horizon. The next story on your desk.")
+        case .forest: return String(localized: "Deep in the green, universes waiting to be discovered.")
+        case .manor: return String(localized: "By the warmth of the fireplace, on to the next page.")
         }
     }
     var heroHeight: CGFloat {
@@ -4977,11 +5028,11 @@ private struct ComicHubHomeView: View {
                     CompactComicRecommendationBar()
                 }
                 shelves
-                comicRow(title: "MACERAYA DEVAM", subtitle: "Son kareden bir sonraki sayfaya.", books: reading, destination: .reading)
+                comicRow(title: String(localized: "CONTINUE THE ADVENTURE"), subtitle: String(localized: "From the last panel to the next page."), books: reading, destination: .reading)
                 discoveries
-                comicRow(title: "RAFINA YENİ GELENLER", subtitle: "Koleksiyonundaki en yeni sayılar.", books: recent, destination: .recentAdded)
+                comicRow(title: String(localized: "NEW ON YOUR SHELF"), subtitle: String(localized: "The newest issues in your collection."), books: recent, destination: .recentAdded)
                 VStack(alignment: .leading, spacing: 16) {
-                    sectionHeader("OKUMA RİTMİN", subtitle: "Hedeflerin ve çizgi roman takvimin.")
+                    sectionHeader(String(localized: "YOUR READING RHYTHM"), subtitle: String(localized: "Your goals and comics calendar."))
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .top, spacing: 18) {
                             ReadingGoalDashboardCard().frame(minWidth: 280, maxWidth: .infinity)
@@ -4991,9 +5042,9 @@ private struct ComicHubHomeView: View {
                     }
                 }
                 HStack {
-                    Label("Koleksiyonun çevrimdışı da yanında", systemImage: "internaldrive")
+                    Label("Your collection is with you, even offline", systemImage: "internaldrive")
                     Spacer()
-                    Button("Tüm çizgi romanlar", systemImage: "arrow.up.right") { selection = .library }
+                    Button("All comics", systemImage: "arrow.up.right") { selection = .library }
                 }.font(.callout).foregroundStyle(.secondary).padding(.horizontal, 4)
             }.padding(24)
         }
@@ -5051,8 +5102,8 @@ private struct ComicHubHomeView: View {
             Text(ComicHubSceneTheme.selected.subtitle)
                 .font(.callout).foregroundStyle(.white.opacity(0.70))
             HStack(spacing: 20) {
-                Label("\(books.count) çizgi roman", systemImage: "square.stack")
-                Label("\(seriesCount) seri", systemImage: "rectangle.stack")
+                Label("\(books.count) comics", systemImage: "square.stack")
+                Label("\(seriesCount) series", systemImage: "rectangle.stack")
             }.font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.75))
             heroActions
         }
@@ -5062,28 +5113,28 @@ private struct ComicHubHomeView: View {
         HStack(spacing: 12) {
             if let featured {
                 Button { activeReader = DashboardReaderRoute(id: featured.id) } label: {
-                    Label(featured.readingStatus == .reading ? "Okumaya devam et" : "Maceraya başla", systemImage: "play.fill")
+                    Label(featured.readingStatus == .reading ? String(localized: "Continue reading") : String(localized: "Start the adventure"), systemImage: "play.fill")
                         .font(.callout.bold()).padding(.horizontal, 18).padding(.vertical, 12)
                         .background(ComicHubPalette.red, in: RoundedRectangle(cornerRadius: 8)).foregroundStyle(ComicHubPalette.onAccent)
                 }.buttonStyle(.plain)
             }
-            Button("Koleksiyonum", systemImage: "arrow.right") { selection = .library }
+            Button("My Collection", systemImage: "arrow.right") { selection = .library }
                 .font(.callout.bold()).foregroundStyle(ComicHubPalette.cream)
         }
     }
 
     private var shelves: some View {
         let items: [(String, String, DashboardSection, [ComicBook], Color)] = [
-            ("Okuma masam", "book.pages", .reading, books.filter { $0.readingStatus == .reading }, ComicHubPalette.red),
-            ("Sıradaki sayılar", "bookmark", .toRead, books.filter { $0.readingStatus == .toRead }, ComicHubPalette.blue),
-            ("Arşiv kutusu", "checkmark.seal", .completed, books.filter { $0.readingStatus == .completed }, .mint),
-            ("Vitrinim", "star", .favorites, books.filter { $0.favorite }, .orange)
+            (String(localized: "My reading desk"), "book.pages", .reading, books.filter { $0.readingStatus == .reading }, ComicHubPalette.red),
+            (String(localized: "Up next"), "bookmark", .toRead, books.filter { $0.readingStatus == .toRead }, ComicHubPalette.blue),
+            (String(localized: "Archive box"), "checkmark.seal", .completed, books.filter { $0.readingStatus == .completed }, .mint),
+            (String(localized: "My showcase"), "star", .favorites, books.filter { $0.favorite }, .orange)
         ]
         return VStack(alignment: .leading, spacing: 16) {
             HStack {
-                sectionHeader("SAYI KUTULARIN", subtitle: "Okuma masan, sıradaki sayılar ve koleksiyon arşivin.")
+                sectionHeader(String(localized: "YOUR ISSUE BOXES"), subtitle: String(localized: "Your reading desk, upcoming issues and collection archive."))
                 Spacer()
-                Button("Tüm kutular", systemImage: "shippingbox") { collectionLayout = "boxes"; selection = .library }
+                Button("All boxes", systemImage: "shippingbox") { collectionLayout = "boxes"; selection = .library }
                     .font(.caption.bold()).foregroundStyle(ComicHubPalette.blue)
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16)], spacing: 16) {
@@ -5098,15 +5149,15 @@ private struct ComicHubHomeView: View {
 
     private var discoveries: some View {
         VStack(alignment: .leading, spacing: 16) {
-            sectionHeader("EVRENİNİ GENİŞLET", subtitle: "Koleksiyonunu farklı bir açıdan keşfet.")
+            sectionHeader(String(localized: "EXPAND YOUR UNIVERSE"), subtitle: String(localized: "Explore your collection from a different angle."))
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) {
-                    discovery(title: "Seri koleksiyonları", count: "\(seriesCount) seri", icon: "rectangle.stack.fill", tint: ComicHubPalette.blue, destination: .series).frame(minWidth: 280, maxWidth: .infinity)
-                    discovery(title: "Karakter atlası", count: "\(characterCount) karakter", icon: "person.crop.square.fill", tint: ComicHubPalette.red, destination: .characters).frame(minWidth: 280, maxWidth: .infinity)
+                    discovery(title: String(localized: "Series collections"), count: String(localized: "\(seriesCount) series"), icon: "rectangle.stack.fill", tint: ComicHubPalette.blue, destination: .series).frame(minWidth: 280, maxWidth: .infinity)
+                    discovery(title: String(localized: "Character atlas"), count: String(localized: "\(characterCount) characters"), icon: "person.crop.square.fill", tint: ComicHubPalette.red, destination: .characters).frame(minWidth: 280, maxWidth: .infinity)
                 }
                 VStack(spacing: 16) {
-                    discovery(title: "Seri koleksiyonları", count: "\(seriesCount) seri", icon: "rectangle.stack.fill", tint: ComicHubPalette.blue, destination: .series)
-                    discovery(title: "Karakter atlası", count: "\(characterCount) karakter", icon: "person.crop.square.fill", tint: ComicHubPalette.red, destination: .characters)
+                    discovery(title: String(localized: "Series collections"), count: String(localized: "\(seriesCount) series"), icon: "rectangle.stack.fill", tint: ComicHubPalette.blue, destination: .series)
+                    discovery(title: String(localized: "Character atlas"), count: String(localized: "\(characterCount) characters"), icon: "person.crop.square.fill", tint: ComicHubPalette.red, destination: .characters)
                 }
             }
         }
@@ -5140,19 +5191,19 @@ private struct ComicHubHomeView: View {
             HStack {
                 sectionHeader(title, subtitle: subtitle)
                 Spacer()
-                Button("Tümünü gör", systemImage: "arrow.right") { selection = destination }
+                Button("See all", systemImage: "arrow.right") { selection = destination }
                     .font(.caption.bold()).foregroundStyle(ComicHubPalette.blue)
             }
             if books.isEmpty {
                 HStack(spacing: 14) {
                     Image(systemName: "book.closed").font(.title2).foregroundStyle(ComicHubPalette.blue)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(destination == .reading ? "Yeni bir macera seni bekliyor" : "İlk çizgi romanını ekle").font(.headline)
-                        Text(destination == .reading ? "Koleksiyonundan bir sayı seçip okumaya başla." : "İçe Aktar ile koleksiyonunu oluşturmaya başla.")
+                        Text(destination == .reading ? String(localized: "A new adventure awaits") : String(localized: "Add your first comic")).font(.headline)
+                        Text(destination == .reading ? String(localized: "Pick an issue from your collection and start reading.") : String(localized: "Use Import to start building your collection."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Koleksiyona git") { selection = .library }.font(.caption.bold())
+                    Button("Go to collection") { selection = .library }.font(.caption.bold())
                 }.padding(22).background(ComicHubPalette.surface, in: RoundedRectangle(cornerRadius: 12))
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -5193,7 +5244,7 @@ private struct ComicHubShelfCard: View {
                             .overlay(RoundedRectangle(cornerRadius: 2).stroke(.white.opacity(0.15)))
                     }
                     if books.isEmpty {
-                        Text("Henüz sayı yok").font(.caption).foregroundStyle(.white.opacity(0.3)).frame(height: 76)
+                        Text("No issues yet").font(.caption).foregroundStyle(.white.opacity(0.3)).frame(height: 76)
                     }
                     Spacer(minLength: 0)
                 }.padding(.horizontal, 22).padding(.bottom, 43)
@@ -5202,7 +5253,7 @@ private struct ComicHubShelfCard: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("READER HUB / BOX").font(.system(size: 8, weight: .heavy, design: .monospaced)).tracking(1)
-                            Text("\(books.count) SAYI").font(.system(.caption, design: .monospaced, weight: .black))
+                            Text("\(books.count) ISSUES").font(.system(.caption, design: .monospaced, weight: .black))
                         }.foregroundStyle(ComicHubPalette.cream)
                         Spacer()
                         Capsule().fill(ComicHubPalette.canvas).frame(width: 35, height: 8)
@@ -5214,7 +5265,7 @@ private struct ComicHubShelfCard: View {
         }.padding(18)
         .background(ComicHubPalette.surface.opacity(0.55), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(tint.opacity(0.25)))
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(title), \(books.count) çizgi roman")
+        .accessibilityElement(children: .ignore).accessibilityLabel("\(title), \(books.count) comics")
     }
 }
 
@@ -5262,7 +5313,7 @@ private struct ComicHubCollectionView: View {
                     header(count: displayed.count)
                     if showsQuickFilters { filters }
                     if displayed.isEmpty {
-                        ContentUnavailableView("Bu kutu henüz boş", systemImage: "shippingbox", description: Text(emptyMessage ?? "Filtreni değiştir veya koleksiyonuna yeni sayılar ekle."))
+                        ContentUnavailableView("This box is empty", systemImage: "shippingbox", description: Text(emptyMessage ?? String(localized: "Change your filter or add new issues to your collection.")))
                             .frame(maxWidth: .infinity).padding(.vertical, 48)
                     } else if layout == "boxes" {
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 480), spacing: 20)], alignment: .leading, spacing: 20) {
@@ -5285,9 +5336,9 @@ private struct ComicHubCollectionView: View {
         VStack(alignment: .leading, spacing: 20) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 7) {
-                    Text("COMIC HUB / KOLEKSİYON").font(.caption2.weight(.heavy)).tracking(2.5).foregroundStyle(ComicHubPalette.blue)
+                    Text("COMIC HUB / COLLECTION").font(.caption2.weight(.heavy)).tracking(2.5).foregroundStyle(ComicHubPalette.blue)
                     Text(title).font(.system(.largeTitle, design: .rounded, weight: .black)).foregroundStyle(ComicHubPalette.cream)
-                    Text("\(count) sayı · \(SeriesService.series(from: filtered).count) seri").font(.callout).foregroundStyle(.secondary)
+                    Text("\(count) issues · \(SeriesService.series(from: filtered).count) series").font(.callout).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: layout == "boxes" ? "shippingbox.fill" : "rectangle.stack.fill")
@@ -5301,8 +5352,8 @@ private struct ComicHubCollectionView: View {
     }
     private var layoutControl: some View {
         HStack(spacing: 5) {
-            layoutButton("Kapak vitrini", icon: "rectangle.grid.2x2", value: "covers")
-            layoutButton("Seri kutuları", icon: "shippingbox", value: "boxes")
+            layoutButton(String(localized: "Cover showcase"), icon: "rectangle.grid.2x2", value: "covers")
+            layoutButton(String(localized: "Series boxes"), icon: "shippingbox", value: "boxes")
         }.padding(4).background(ComicHubPalette.canvas, in: RoundedRectangle(cornerRadius: 10))
     }
     private func layoutButton(_ title: String, icon: String, value: String) -> some View {
@@ -5314,19 +5365,19 @@ private struct ComicHubCollectionView: View {
     }
     private var sortControl: some View {
         Menu {
-            Picker("Sıralama", selection: $sort) {
-                Text("Yeni eklenenler").tag("recent")
-                Text("Ada göre").tag("title")
-                Text("Seri / sayı sırası").tag("series")
+            Picker("Sort", selection: $sort) {
+                Text("Recently added").tag("recent")
+                Text("By title").tag("title")
+                Text("Series / issue order").tag("series")
             }
         } label: {
-            Label("Sıralama", systemImage: "arrow.up.arrow.down").font(.caption.bold())
+            Label("Sort", systemImage: "arrow.up.arrow.down").font(.caption.bold())
         }.foregroundStyle(ComicHubPalette.cream)
     }
     private var sizeControl: some View {
         HStack(spacing: 8) {
             Image(systemName: "rectangle.expand.vertical")
-            Slider(value: $coverSize, in: 145...225, step: 10).frame(width: 100).accessibilityLabel("Kapak boyutu")
+            Slider(value: $coverSize, in: 145...225, step: 10).frame(width: 100).accessibilityLabel("Cover size")
         }.foregroundStyle(.secondary)
     }
     private var filters: some View {
@@ -5348,10 +5399,10 @@ private struct ComicHubCollectionView: View {
                 Image(systemName: "shippingbox.fill").foregroundStyle(ComicHubPalette.blue)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(series.title).font(.title3.bold()).foregroundStyle(ComicHubPalette.cream)
-                    Text("\(books.count) sayı · \(books.filter { $0.readingStatus == .completed }.count) tamamlandı").font(.caption).foregroundStyle(.secondary)
+                    Text("\(books.count) issues · \(books.filter { $0.readingStatus == .completed }.count) completed").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text("SERİ KUTUSU").font(.caption2.monospaced().bold()).foregroundStyle(ComicHubPalette.blue).padding(8)
+                Text("SERIES BOX").font(.caption2.monospaced().bold()).foregroundStyle(ComicHubPalette.blue).padding(8)
                     .overlay(RoundedRectangle(cornerRadius: 5).stroke(ComicHubPalette.blue.opacity(0.3)))
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -5385,26 +5436,26 @@ private struct ComicHubIssueCard: View {
         .buttonStyle(.plain)
         .contentShape(Rectangle())
         .contextMenu {
-            Button("Hızlı önizleme", systemImage: "eye") { showQuickPreview = true }
-            Button(book.favorite ? "Favorilerden çıkar" : "Favorilere ekle", systemImage: book.favorite ? "star.slash" : "star") { store.toggleFavorite(id: book.id) }
-            Menu("Okuma durumu") {
+            Button("Quick preview", systemImage: "eye") { showQuickPreview = true }
+            Button(book.favorite ? String(localized: "Remove from Favorites") : String(localized: "Add to Favorites"), systemImage: book.favorite ? "star.slash" : "star") { store.toggleFavorite(id: book.id) }
+            Menu("Reading status") {
                 ForEach(ReadingStatus.allCases) { status in
                     Button(status.label(forBooks: true), systemImage: status.systemImage) { store.setStatus(id: book.id, status: status) }
                 }
             }
-            Menu("İçerik türü") {
+            Menu("Content type") {
                 ForEach(ComicPortContentKind.allCases) { kind in
-                    Button(kind.rawValue, systemImage: kind.systemImage) { store.setContentKind(id: book.id, kind: kind) }
+                    Button(kind.localizedName, systemImage: kind.systemImage) { store.setContentKind(id: book.id, kind: kind) }
                 }
             }
-            NavigationLink("Kapak ve bilgileri düzenle") { BookDetailView(bookID: book.id) }
+            NavigationLink("Edit cover and details") { BookDetailView(bookID: book.id) }
         }
         .sheet(isPresented: $showQuickPreview) {
             ComicQuickPreviewView(bookID: book.id).environmentObject(store).comicHubSurface()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel("\(book.title), \(book.readingStatus.label(forBooks: true)), yüzde \(Int(progress * 100))")
+        .accessibilityLabel("\(book.title), \(book.readingStatus.label(forBooks: true)), \(Int(progress * 100)) percent")
     }
     private var content: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -5428,7 +5479,7 @@ private struct ComicHubIssueCard: View {
                 Circle().fill(statusColor).frame(width: 5, height: 5)
                 Text(book.readingStatus.label(forBooks: true)).font(.caption2)
                 Spacer(minLength: 2)
-                if book.readingStatus != .toRead { Text("%\(Int(progress * 100))").font(.caption2.monospacedDigit()) }
+                if book.readingStatus != .toRead { Text("\(Int(progress * 100))%").font(.caption2.monospacedDigit()) }
             }.foregroundStyle(.secondary)
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {

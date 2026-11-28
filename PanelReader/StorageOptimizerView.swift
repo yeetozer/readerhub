@@ -56,13 +56,13 @@ struct StorageOptimizerView: View {
                 .font(.title2.bold())
             Text(book.title).font(.headline)
             HStack(spacing: 22) {
-                storageMetric("Current", bytes: currentBytes(book), icon: "internaldrive")
+                storageMetric(String(localized: "Current"), bytes: currentBytes(book), icon: "internaldrive")
                 Image(systemName: "arrow.right").foregroundStyle(.secondary)
-                storageMetric("Estimated", bytes: StorageOptimizer.estimatedBytes(original: currentBytes(book), preset: preset), icon: "arrow.down.circle")
+                storageMetric(String(localized: "Estimated"), bytes: StorageOptimizer.estimatedBytes(original: currentBytes(book), preset: preset), icon: "arrow.down.circle")
             }
             Text(book.type == .pdf
-                 ? "PDF pages will be rendered into an optimized CBZ reading copy. Your progress, notes, ratings and achievements stay attached to the same comic."
-                 : "CBZ pages will be resized and re-encoded into a smaller CBZ reading copy.")
+                 ? String(localized: "PDF pages will be rendered into an optimized CBZ reading copy. Your progress, notes, ratings and achievements stay attached to the same comic.")
+                 : String(localized: "CBZ pages will be resized and re-encoded into a smaller CBZ reading copy."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -86,7 +86,7 @@ struct StorageOptimizerView: View {
                             .frame(width: 34)
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
-                                Text(option.rawValue).font(.headline)
+                                Text(option.localizedName).font(.headline)
                                 if option == .balanced {
                                     Text("RECOMMENDED")
                                         .font(.caption2.bold())
@@ -139,9 +139,9 @@ struct StorageOptimizerView: View {
                 Label("Optimized copy ready", systemImage: "checkmark.seal.fill")
                     .font(.title3.bold()).foregroundStyle(.green)
                 HStack {
-                    storageMetric("Before", bytes: result.originalBytes, icon: "externaldrive")
+                    storageMetric(String(localized: "Before"), bytes: result.originalBytes, icon: "externaldrive")
                     Spacer()
-                    storageMetric("After", bytes: result.optimizedBytes, icon: "externaldrive.fill")
+                    storageMetric(String(localized: "After"), bytes: result.optimizedBytes, icon: "externaldrive.fill")
                     Spacer()
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Saved").font(.caption).foregroundStyle(.secondary)

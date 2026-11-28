@@ -361,8 +361,8 @@ struct ReaderView: View {
 
                 Text(
                     usesGuidedPanels
-                        ? "Guided Panel View"
-                        : (settings.mangaReadingStyle == .webtoon ? "Webtoon" : (ComicPortPlatform.isMac ? "Mac Reading Mode" : "Reading Mode"))
+                        ? String(localized: "Guided Panel View")
+                        : (settings.mangaReadingStyle == .webtoon ? String(localized: "Webtoon") : (ComicPortPlatform.isMac ? String(localized: "Mac Reading Mode") : String(localized: "Reading Mode")))
                 )
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -409,8 +409,8 @@ struct ReaderView: View {
             }
             .accessibilityLabel(
                 usesGuidedPanels
-                    ? "Disable Guided Panel View"
-                    : "Enable Guided Panel View"
+                    ? String(localized: "Disable Guided Panel View")
+                    : String(localized: "Enable Guided Panel View")
             )
             .disabled(settings.mangaReadingStyle == .webtoon)
 
@@ -473,8 +473,8 @@ struct ReaderView: View {
             }
             .accessibilityLabel(
                 ComicPortPlatform.isMac
-                    ? "Mouse or trackpad drawing notes"
-                    : "Apple Pencil notes"
+                    ? String(localized: "Mouse or trackpad drawing notes")
+                    : String(localized: "Apple Pencil notes")
             )
 
             if book.type == .cbz && settings.mangaReadingStyle != .webtoon {
@@ -490,8 +490,8 @@ struct ReaderView: View {
                 }
                 .accessibilityLabel(
                     book.rightToLeft
-                        ? "Right to left reading"
-                        : "Left to right reading"
+                        ? String(localized: "Right to left reading")
+                        : String(localized: "Left to right reading")
                 )
             }
         }
@@ -546,7 +546,7 @@ struct ReaderView: View {
                         store.persistReaderSettings(bookID: book.id)
                         revealControls(bookID: book.id)
                     } label: {
-                        Label(theme.rawValue, systemImage: theme.systemImage)
+                        Label(theme.localizedName, systemImage: theme.systemImage)
                     }
                 }
             } label: {
@@ -605,8 +605,8 @@ struct ReaderView: View {
                 }
                 .help(
                     book.rightToLeft
-                        ? "Right-to-left reading"
-                        : "Left-to-right reading"
+                        ? String(localized: "Right-to-left reading")
+                        : String(localized: "Left-to-right reading")
                 )
             }
 
@@ -683,7 +683,7 @@ struct ReaderView: View {
             )
         }
         .disabled(store.readerSettings(for: book.id).mangaReadingStyle == .webtoon)
-        .help(layout.rawValue)
+        .help(layout.localizedName)
     }
 
     private func toggleQuickPageLayout(_ book: ComicBook) {
@@ -861,7 +861,7 @@ struct ReaderView: View {
 
                 if settings.enhancePreset != .off {
                     Label(
-                        settings.enhancePreset.rawValue,
+                        settings.enhancePreset.localizedName,
                         systemImage: "sparkles"
                     )
                     .foregroundStyle(.secondary)
@@ -876,15 +876,15 @@ struct ReaderView: View {
                     Button {
                         onRequestNextIssue?(next.id)
                     } label: {
-                        Label(book.contentKind == .manga ? "Sonraki cilt" : "Next Issue", systemImage: "chevron.right")
+                        Label(book.contentKind == .manga ? String(localized: "Next Volume") : String(localized: "Next Issue"), systemImage: "chevron.right")
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(settings.largeControls ? .regular : .small)
                 } else {
                     Text(
                         ComicPortPlatform.isMac
-                            ? "Click page to hide controls"
-                            : "Tap page to hide controls"
+                            ? String(localized: "Click page to hide controls")
+                            : String(localized: "Tap page to hide controls")
                     )
                     .foregroundStyle(.secondary)
                 }
@@ -1518,7 +1518,7 @@ private struct ReaderLanguageToolsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 textCard(
-                    title: "Detected Text",
+                    title: String(localized: "Detected Text"),
                     text: sourceText,
                     icon: "text.viewfinder"
                 )
@@ -1562,7 +1562,7 @@ private struct ReaderLanguageToolsView: View {
                     HStack(spacing: 9) {
                         ProgressView()
                         Text(
-                            "Translating to \(targetLanguage.rawValue)…"
+                            "Translating to \(targetLanguage.localizedName)…"
                         )
                         .foregroundStyle(.secondary)
                     }
@@ -1570,7 +1570,7 @@ private struct ReaderLanguageToolsView: View {
 
                 if !translatedText.isEmpty {
                     textCard(
-                        title: "\(targetLanguage.rawValue) Translation",
+                        title: String(localized: "\(targetLanguage.localizedName) Translation"),
                         text: translatedText,
                         icon: "character.bubble.fill"
                     )
@@ -1703,7 +1703,7 @@ private struct ReaderSystemTranslateButton: View {
             }
         } label: {
             Label(
-                "Translate to \(targetLanguage.rawValue)",
+                "Translate to \(targetLanguage.localizedName)",
                 systemImage: "character.bubble"
             )
         }

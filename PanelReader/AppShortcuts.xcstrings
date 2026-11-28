@@ -1,0 +1,50 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Continue reading in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile okumaya devam et"
+          }
+        }
+      }
+    },
+    "Open a random comic in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} ile rastgele çizgi roman aç"
+          }
+        }
+      }
+    },
+    "Open smart search in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} akıllı aramayı aç"
+          }
+        }
+      }
+    },
+    "Show my reading goal in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${applicationName} okuma hedefimi göster"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

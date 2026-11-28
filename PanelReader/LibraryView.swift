@@ -61,7 +61,7 @@ struct LibraryView: View {
                     .stroke(accentColor, style: StrokeStyle(lineWidth: 3, dash: [9, 6]))
                     .padding(14)
                     .overlay {
-                        Label(store.activeReaderProfile == .books ? "Kitapları Book Hub'a bırak" : "Çizgi romanları Reader Hub'a bırak", systemImage: "square.and.arrow.down")
+                        Label(store.activeReaderProfile == .books ? String(localized: "Drop books into Book Hub") : String(localized: "Drop comics into Reader Hub"), systemImage: "square.and.arrow.down")
                             .font(.title3.bold())
                             .padding(.horizontal, 18)
                             .padding(.vertical, 12)
@@ -190,12 +190,12 @@ private struct LibraryHomeView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 30) {
                             DailyGoalBanner()
-                            ShelfSection(title: "Continue Reading", icon: "play.circle.fill", books: store.books(with: .reading))
-                            ShelfSection(title: "Recently Added", icon: "sparkles", books: store.recentlyAdded)
-                            ShelfSection(title: "Recently Read", icon: "clock.fill", books: store.recentlyRead)
-                            ShelfSection(title: "To Read", icon: "bookmark.fill", books: store.books(with: .toRead))
-                            ShelfSection(title: "Completed", icon: "checkmark.circle.fill", books: store.books(with: .completed))
-                            ShelfSection(title: "Favorites", icon: "heart.fill", books: store.libraryBooks.filter { $0.favorite })
+                            ShelfSection(title: String(localized: "Continue Reading"), icon: "play.circle.fill", books: store.books(with: .reading))
+                            ShelfSection(title: String(localized: "Recently Added"), icon: "sparkles", books: store.recentlyAdded)
+                            ShelfSection(title: String(localized: "Recently Read"), icon: "clock.fill", books: store.recentlyRead)
+                            ShelfSection(title: String(localized: "To Read"), icon: "bookmark.fill", books: store.books(with: .toRead))
+                            ShelfSection(title: String(localized: "Completed"), icon: "checkmark.circle.fill", books: store.books(with: .completed))
+                            ShelfSection(title: String(localized: "Favorites"), icon: "heart.fill", books: store.libraryBooks.filter { $0.favorite })
                         }
                         .padding(.vertical)
                     }
@@ -345,7 +345,7 @@ private struct BookCard: View {
             HStack {
                 Text("\(book.displayProgressPercent)%")
                 Spacer()
-                Label(book.readingStatus.rawValue, systemImage: book.readingStatus.systemImage)
+                Label(book.readingStatus.localizedName, systemImage: book.readingStatus.systemImage)
                     .labelStyle(.iconOnly)
             }
             .font(.caption)
@@ -377,13 +377,13 @@ private struct BookContextModifier: ViewModifier {
         content
             .contextMenu {
                 Button { store.toggleFavorite(id: book.id) } label: {
-                    Label(book.favorite ? "Remove Favorite" : "Favorite", systemImage: book.favorite ? "heart.slash" : "heart")
+                    Label(book.favorite ? String(localized: "Remove Favorite") : String(localized: "Favorite"), systemImage: book.favorite ? "heart.slash" : "heart")
                 }
 
                 Menu("Collection") {
                     ForEach(ReadingStatus.allCases) { status in
                         Button { store.setStatus(id: book.id, status: status) } label: {
-                            Label(status.rawValue, systemImage: status.systemImage)
+                            Label(status.localizedName, systemImage: status.systemImage)
                         }
                     }
                 }
@@ -498,7 +498,7 @@ private struct SavedDataView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(book.displayTitle).font(.headline).lineLimit(2)
-                Text(book.fileAvailable ? (book.isArchived ? "Archived · file on device" : "Removed from library · file on device") : "Not on device · reading data preserved")
+                Text(book.fileAvailable ? (book.isArchived ? String(localized: "Archived · file on device") : String(localized: "Removed from library · file on device")) : String(localized: "Not on device · reading data preserved"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("\(book.displayProgressPercent)% read · ★ \(book.rating)/5")
@@ -535,8 +535,8 @@ private struct ReadingStatsView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     HStack(spacing: 14) {
-                        StatCard(title: "Today", value: "\(store.todayStat.pages)", subtitle: "pages", icon: "book.pages")
-                        StatCard(title: "Reading time", value: formatDuration(store.todayStat.seconds), subtitle: "today", icon: "timer")
+                        StatCard(title: String(localized: "Today"), value: "\(store.todayStat.pages)", subtitle: String(localized: "pages"), icon: "book.pages")
+                        StatCard(title: String(localized: "Reading time"), value: formatDuration(store.todayStat.seconds), subtitle: String(localized: "today"), icon: "timer")
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
@@ -611,8 +611,8 @@ private struct StatCard: View {
 
 private func formatDuration(_ seconds: TimeInterval) -> String {
     let total = Int(seconds.rounded())
-    if total < 60 { return "\(total)s" }
+    if total < 60 { return String(localized: "\(total)s") }
     let minutes = total / 60
-    if minutes < 60 { return "\(minutes)m" }
-    return "\(minutes / 60)h \(minutes % 60)m"
+    if minutes < 60 { return String(localized: "\(minutes)m") }
+    return String(localized: "\(minutes / 60)h \(minutes % 60)m")
 }

@@ -272,7 +272,7 @@ struct CBZComicReader: View {
         switch result {
         case .success(let loadedPages):
             guard !loadedPages.isEmpty else {
-                error = "The CBZ contains no supported page images."
+                error = String(localized: "The CBZ contains no supported page images.")
                 return
             }
             pages = loadedPages
@@ -474,7 +474,7 @@ private struct WebtoonStripReader: UIViewRepresentable {
                     guard let scroll = self.scroll, frames.indices.contains(index), frames[index].intersects(scroll.bounds.insetBy(dx: 0, dy: -scroll.bounds.height)) else { return }
                     let image = UIImageView(image: loaded)
                     image.isAccessibilityElement = true
-                    image.accessibilityLabel = "Sayfa \(index + 1)"
+                    image.accessibilityLabel = String(localized: "Page \(index + 1)")
                     image.contentMode = .scaleToFill
                     image.frame = frames[index]
                     images[index] = image

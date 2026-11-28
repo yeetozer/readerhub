@@ -4,11 +4,11 @@ enum EPUBError: LocalizedError {
     case invalidPackage, unsafePath, tooLarge, protectedFile, unreadableChapter
     var errorDescription: String? {
         switch self {
-        case .invalidPackage: return "EPUB paketinin bölüm bilgileri okunamadı."
-        case .unsafePath: return "EPUB paketinde geçersiz bir dosya yolu var."
-        case .tooLarge: return "EPUB paketi desteklenen boyut sınırını aşıyor."
-        case .protectedFile: return "Şifreli veya DRM korumalı EPUB dosyaları desteklenmiyor."
-        case .unreadableChapter: return "EPUB bölümünün metni okunamadı."
+        case .invalidPackage: return String(localized: "The EPUB’s chapter information couldn’t be read.")
+        case .unsafePath: return String(localized: "The EPUB contains an invalid file path.")
+        case .tooLarge: return String(localized: "The EPUB exceeds the supported size limit.")
+        case .protectedFile: return String(localized: "Encrypted or DRM-protected EPUB files aren’t supported.")
+        case .unreadableChapter: return String(localized: "The EPUB chapter text couldn’t be read.")
         }
     }
 }
@@ -68,7 +68,7 @@ enum EPUBPackage {
             guard let item = package.manifest[id], ["application/xhtml+xml", "text/html"].contains(item.mediaType) else { throw EPUBError.invalidPackage }
             let url = try resource(item.href, relativeTo: base, root: root)
             guard FileManager.default.fileExists(atPath: url.path) else { throw EPUBError.invalidPackage }
-            chapters.append(EPUBChapter(id: chapters.count, title: "Bölüm \(chapters.count + 1)", fileURL: url))
+            chapters.append(EPUBChapter(id: chapters.count, title: String(localized: "Chapter \(chapters.count + 1)"), fileURL: url))
         }
         guard !chapters.isEmpty else { throw EPUBError.invalidPackage }
         let title = package.values["title"]?.first

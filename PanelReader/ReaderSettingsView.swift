@@ -15,21 +15,21 @@ struct ReaderSettingsView: View {
         NavigationStack {
             Form {
                 if store.books.first(where: { $0.id == bookID })?.contentKind == .manga {
-                    Section("Seri okuma biçimi") {
+                    Section("Series reading style") {
                         ForEach(MangaReadingStyle.allCases) { style in
-                            Button(style == .paged ? "Manga · Sağdan sola" : "Webtoon · Dikey kaydırma") {
+                            Button(style == .paged ? String(localized: "Manga · Right to left") : String(localized: "Webtoon · Vertical scroll")) {
                                 store.applyMangaReadingStyle(style, toSeriesContaining: bookID)
                                 originalSettings = store.readerSettings(for: bookID)
                             }
                         }
-                        Text("Seçim bu serinin tüm ciltlerine kaydedilir. Şu an: \(settings.mangaReadingStyle.rawValue)").font(.caption).foregroundStyle(.secondary)
+                        Text("Applies to every volume in this series. Current: \(settings.mangaReadingStyle.localizedName)").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 if isPDF {
                     Section("Page Crop") {
                         Toggle("Auto Crop", isOn: binding(\.autoCropEnabled))
                         Picker("Crop Strength", selection: binding(\.cropStrength)) {
-                            ForEach(CropStrength.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(CropStrength.allCases) { Text($0.localizedName).tag($0) }
                         }
                         .pickerStyle(.segmented)
                         .disabled(!settings.autoCropEnabled)
@@ -47,21 +47,21 @@ struct ReaderSettingsView: View {
 
                     Section("Fit") {
                         Picker("Fit Mode", selection: binding(\.fitMode)) {
-                            ForEach(ReaderFitMode.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(ReaderFitMode.allCases) { Text($0.localizedName).tag($0) }
                         }
                         .pickerStyle(.segmented)
 
                         Picker("Page Gap", selection: binding(\.pageGap)) {
-                            ForEach(ReaderPageGap.allCases) { Text($0.rawValue).tag($0) }
+                            ForEach(ReaderPageGap.allCases) { Text($0.localizedName).tag($0) }
                         }
                         .pickerStyle(.segmented)
                     }
 
                     Section {
-                        cropSlider("Top", keyPath: \.top)
-                        cropSlider("Bottom", keyPath: \.bottom)
-                        cropSlider("Left", keyPath: \.leading)
-                        cropSlider("Right", keyPath: \.trailing)
+                        cropSlider(String(localized: "Top"), keyPath: \.top)
+                        cropSlider(String(localized: "Bottom"), keyPath: \.bottom)
+                        cropSlider(String(localized: "Left"), keyPath: \.leading)
+                        cropSlider(String(localized: "Right"), keyPath: \.trailing)
 
                         Button("Reset Manual Crop") {
                             store.updateReaderSettings(bookID: bookID) { $0.manualCrop = ManualCropInsets() }
@@ -77,7 +77,7 @@ struct ReaderSettingsView: View {
                 Section("Reading Layout") {
                     Picker("Page Layout", selection: binding(\.pageLayout)) {
                         ForEach(ReaderPageLayout.allCases) { option in
-                            Label(option.rawValue, systemImage: option.systemImage)
+                            Label(option.localizedName, systemImage: option.systemImage)
                                 .tag(option)
                         }
                     }
@@ -96,7 +96,7 @@ struct ReaderSettingsView: View {
 
                 Section("Opening Pages") {
                     Stepper(value: binding(\.skipInitialPages), in: 0...20) {
-                        LabeledContent("Skip when starting", value: "\(settings.skipInitialPages) pages")
+                        LabeledContent("Skip when starting", value: String(localized: "\(settings.skipInitialPages) pages"))
                     }
                     Text("If you are still before this point, opening the comic jumps past web printouts, ads or other unwanted opening pages. You can always navigate back manually.")
                         .font(.caption)
@@ -106,7 +106,7 @@ struct ReaderSettingsView: View {
                 Section("Comic Enhance") {
                     Picker("Enhancement", selection: binding(\.enhancePreset)) {
                         ForEach(ComicEnhancePreset.allCases) { option in
-                            Label(option.rawValue, systemImage: option.systemImage)
+                            Label(option.localizedName, systemImage: option.systemImage)
                                 .tag(option)
                         }
                     }
@@ -119,7 +119,7 @@ struct ReaderSettingsView: View {
                 Section("Appearance") {
                     Picker("Theme", selection: binding(\.theme)) {
                         ForEach(ReaderTheme.allCases) { option in
-                            Label(option.rawValue, systemImage: option.systemImage).tag(option)
+                            Label(option.localizedName, systemImage: option.systemImage).tag(option)
                         }
                     }
                 }
@@ -127,7 +127,7 @@ struct ReaderSettingsView: View {
                 Section("Language & Accessibility") {
                     Picker("Translate To", selection: binding(\.translationTarget)) {
                         ForEach(ReaderTranslationLanguage.allCases) { language in
-                            Text(language.rawValue).tag(language)
+                            Text(language.localizedName).tag(language)
                         }
                     }
 

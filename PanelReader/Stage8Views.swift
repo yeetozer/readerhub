@@ -99,10 +99,10 @@ struct PanelCaptureView: View {
                             presets
 
                             VStack(spacing: 12) {
-                                cropSlider("Top", value: $top)
-                                cropSlider("Bottom", value: $bottom)
-                                cropSlider("Left", value: $leading)
-                                cropSlider("Right", value: $trailing)
+                                cropSlider(String(localized: "Top"), value: $top)
+                                cropSlider(String(localized: "Bottom"), value: $bottom)
+                                cropSlider(String(localized: "Left"), value: $leading)
+                                cropSlider(String(localized: "Right"), value: $trailing)
                             }
                             .padding()
                             .background(.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
@@ -181,10 +181,10 @@ struct PanelCaptureView: View {
 
     private var presets: some View {
         HStack {
-            presetButton("Full") { setInsets(0, 0, 0, 0) }
-            presetButton("Center") { setInsets(0.20, 0.12, 0.20, 0.12) }
-            presetButton("Top") { setInsets(0.03, 0.06, 0.48, 0.06) }
-            presetButton("Bottom") { setInsets(0.48, 0.06, 0.03, 0.06) }
+            presetButton(String(localized: "Full")) { setInsets(0, 0, 0, 0) }
+            presetButton(String(localized: "Center")) { setInsets(0.20, 0.12, 0.20, 0.12) }
+            presetButton(String(localized: "Top")) { setInsets(0.03, 0.06, 0.48, 0.06) }
+            presetButton(String(localized: "Bottom")) { setInsets(0.48, 0.06, 0.03, 0.06) }
         }
     }
 
@@ -216,7 +216,7 @@ struct PanelCaptureView: View {
     private func loadPage() async {
         guard let book else {
             loading = false
-            errorMessage = "Comic not found."
+            errorMessage = String(localized: "Comic not found.")
             return
         }
         let url = store.fileURL(for: book)
@@ -232,7 +232,7 @@ struct PanelCaptureView: View {
         sourceImage = data.flatMap(UIImage.init(data:))
         loading = false
         if sourceImage == nil {
-            errorMessage = "The current page could not be rendered."
+            errorMessage = String(localized: "The current page could not be rendered.")
         }
     }
 
@@ -255,7 +255,7 @@ struct PanelCaptureView: View {
                 generator.notificationOccurred(.success)
                 dismiss()
             } else {
-                errorMessage = "The selected panel could not be saved."
+                errorMessage = String(localized: "The selected panel could not be saved.")
                 saving = false
             }
         }
@@ -445,7 +445,7 @@ private struct SavedPanelDetailView: View {
                         store.updateProgress(id: panel.bookID, page: panel.page)
                         activeReader = NotesReaderRoute(id: panel.bookID)
                     } label: {
-                        Label("Open Source", systemImage: "book.pages")
+                        Label("Go to Page", systemImage: "book.pages")
                     }
                     .buttonStyle(.borderedProminent)
 

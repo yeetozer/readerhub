@@ -17,6 +17,24 @@ enum PanelAccentTheme: String, CaseIterable, Identifiable, Codable {
     case violet = "Violet"
 
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .blue: return String(localized: "Blue")
+        case .purple: return String(localized: "Purple")
+        case .red: return String(localized: "Red")
+        case .orange: return String(localized: "Orange")
+        case .green: return String(localized: "Green")
+        case .teal: return String(localized: "Teal")
+        case .pink: return String(localized: "Pink")
+        case .indigo: return String(localized: "Indigo")
+        case .cyan: return String(localized: "Cyan")
+        case .mint: return String(localized: "Mint")
+        case .yellow: return String(localized: "Yellow")
+        case .amber: return String(localized: "Amber")
+        case .rose: return String(localized: "Rose")
+        case .violet: return String(localized: "Violet")
+        }
+    }
 
     var color: Color {
         switch self {

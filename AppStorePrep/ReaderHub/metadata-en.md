@@ -14,11 +14,11 @@ comic,manga,cbz,cbr,epub,ebook,reader,pdf,library,panel,novel,graphic,rtl,booksh
 ## What's New (75 chars)
 First release of Reader Hub: one library for your comics, manga and ebooks.
 
-## Description (1810/4000 chars)
+## Description (1904/4000 chars)
 Reader Hub brings your comics, manga and ebooks together in one library on iPad and Mac. Bring your own files, open them, and read — no account, no ads, no tracking.
 
 THREE LIBRARIES, ONE APP
-Switch between Comics, Manga and Books from the top-right switcher, or choose Mix to see everything together. Each mode has the reading defaults that suit it.
+Switch between Comics, Manga and Books from the top-right switcher. Each mode has the reading defaults that suit it.
 
 COMICS
 • Opens CBZ, CBR, CB7, CBT, ZIP, RAR, 7z, TAR and PDF files
@@ -40,12 +40,13 @@ ORGANIZE AND KEEP TRACK
 • Smart shelves and your own collections
 • Reading goals and achievements
 • A notebook for quotes and notes, exportable as Markdown
-• Home Screen widgets
+• Home Screen widgets as quick-launch shortcuts: continue reading, today’s goal and more
 
 BUILT FOR IPAD AND MAC
 • Import from the Files app or open files directly from other apps
 • Menu commands and keyboard-friendly reading on Mac
 • Back up and restore your whole library with a single .panelbackup file
+• Available in English and Turkish — switch the language in Settings
 
 PRIVATE BY DESIGN
 Your library stays on your device. Reader Hub has no accounts, no analytics and no ads. The only network request is an ISBN lookup you start yourself, and it sends only the ISBN.

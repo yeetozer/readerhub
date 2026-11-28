@@ -108,13 +108,13 @@ enum ReadingOrder2Service {
 
             let reason: String
             if let character = sharedCharacters.sorted().first {
-                reason = "Ortak karakter: \(display(character))"
+                reason = String(localized: "Shared character: \(display(character))")
             } else if let tag = sharedTags.sorted().first {
-                reason = "Ortak tema: \(display(tag))"
+                reason = String(localized: "Shared theme: \(display(tag))")
             } else if let creator = sharedCreators.sorted().first {
-                reason = "Ortak yaratıcı: \(display(creator))"
+                reason = String(localized: "Shared creator: \(display(creator))")
             } else {
-                reason = "Aynı yayın evrenine yakın"
+                reason = String(localized: "Close to the same publishing universe")
             }
 
             output.append(
@@ -463,10 +463,10 @@ enum MangaHubSeriesSort: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .title: return "Ada göre"
-        case .recentlyRead: return "Son okunan"
-        case .recentlyAdded: return "Yeni eklenen"
-        case .progress: return "Okuma ilerlemesi"
+        case .title: return String(localized: "By name")
+        case .recentlyRead: return String(localized: "Recently read")
+        case .recentlyAdded: return String(localized: "Recently added")
+        case .progress: return String(localized: "Reading progress")
         }
     }
     func sorted(_ series: [ComicSeries], books: [ComicBook]) -> [ComicSeries] {
@@ -499,6 +499,16 @@ enum MangaHubSeriesFilter: String, CaseIterable, Identifiable {
     case favorites = "Favoriler"
     case missingVolumes = "Eksik cilt"
     var id: String { rawValue }
+    /// Display name; rawValues are kept stable as identifiers.
+    var title: String {
+        switch self {
+        case .all: return String(localized: "All")
+        case .reading: return String(localized: "Reading")
+        case .completed: return String(localized: "Completed")
+        case .favorites: return String(localized: "Favorites")
+        case .missingVolumes: return String(localized: "Missing volumes")
+        }
+    }
     func includes(_ books: [ComicBook]) -> Bool {
         guard !books.isEmpty else { return false }
         switch self {
@@ -554,8 +564,8 @@ enum MangaHubLibrary {
     static func position(_ book: ComicBook) -> String {
         let info = SeriesService.info(for: book)
         var parts: [String] = []
-        if let volume = info.volume { parts.append("Cilt \(volume)") }
-        if let issue = info.issueNumber { parts.append("Bölüm \(issue.formatted(.number.precision(.fractionLength(0...2))))") }
+        if let volume = info.volume { parts.append(String(localized: "Volume \(volume)")) }
+        if let issue = info.issueNumber { parts.append(String(localized: "Chapter \(issue.formatted(.number.precision(.fractionLength(0...2))))")) }
         return parts.isEmpty ? book.title : parts.joined(separator: " · ")
     }
 }
@@ -630,18 +640,18 @@ struct MangaBadge: Identifiable {
         }
     }
     static let all: [Self] = [
-        .init(id: "manga-session-1", title: "İlk buluşma", detail: "Bir manga okuma oturumu tamamla.", symbol: "book.pages", metric: .sessions, target: 1),
-        .init(id: "manga-complete-1", title: "İlk cilt", detail: "Bir manga dosyasını tamamla.", symbol: "checkmark.seal", metric: .completed, target: 1),
-        .init(id: "manga-complete-5", title: "Cilt avcısı", detail: "5 manga dosyasını tamamla.", symbol: "books.vertical", metric: .completed, target: 5),
-        .init(id: "manga-complete-20", title: "Manga tutkunu", detail: "20 manga dosyasını tamamla.", symbol: "books.vertical.fill", metric: .completed, target: 20),
-        .init(id: "manga-pages-100", title: "Yüz sayfa", detail: "Manga oturumlarında 100 sayfa oku.", symbol: "text.book.closed", metric: .pages, target: 100),
-        .init(id: "manga-pages-500", title: "Sayfa gezgini", detail: "Manga oturumlarında 500 sayfa oku.", symbol: "map", metric: .pages, target: 500),
-        .init(id: "manga-pages-1000", title: "Bin sayfalık yol", detail: "Manga oturumlarında 1000 sayfa oku.", symbol: "sparkles", metric: .pages, target: 1000),
-        .init(id: "manga-series-1", title: "Rafı tamamla", detail: "En az iki dosyalı bir serinin raftaki tüm ciltlerini, numara boşluğu olmadan tamamla.", symbol: "rectangle.stack.fill", metric: .series, target: 1),
-        .init(id: "manga-streak-3", title: "Ritmi yakala", detail: "3 gün üst üste manga oku.", symbol: "flame", metric: .streak, target: 3),
-        .init(id: "manga-streak-7", title: "Bir haftalık macera", detail: "7 gün üst üste manga oku.", symbol: "flame.fill", metric: .streak, target: 7),
-        .init(id: "manga-days-30", title: "Otuz gün", detail: "30 farklı günde manga oku.", symbol: "calendar", metric: .activeDays, target: 30),
-        .init(id: "manga-goal-5", title: "Hedef ustası", detail: "Günlük manga sayfa hedefini 5 farklı gün karşıla.", symbol: "target", metric: .goalDays, target: 5)
+        .init(id: "manga-session-1", title: String(localized: "First encounter"), detail: String(localized: "Complete a manga reading session."), symbol: "book.pages", metric: .sessions, target: 1),
+        .init(id: "manga-complete-1", title: String(localized: "First volume"), detail: String(localized: "Finish a manga file."), symbol: "checkmark.seal", metric: .completed, target: 1),
+        .init(id: "manga-complete-5", title: String(localized: "Volume hunter"), detail: String(localized: "Finish 5 manga files."), symbol: "books.vertical", metric: .completed, target: 5),
+        .init(id: "manga-complete-20", title: String(localized: "Manga enthusiast"), detail: String(localized: "Finish 20 manga files."), symbol: "books.vertical.fill", metric: .completed, target: 20),
+        .init(id: "manga-pages-100", title: String(localized: "Hundred pages"), detail: String(localized: "Read 100 pages in manga sessions."), symbol: "text.book.closed", metric: .pages, target: 100),
+        .init(id: "manga-pages-500", title: String(localized: "Page explorer"), detail: String(localized: "Read 500 pages in manga sessions."), symbol: "map", metric: .pages, target: 500),
+        .init(id: "manga-pages-1000", title: String(localized: "A thousand-page journey"), detail: String(localized: "Read 1000 pages in manga sessions."), symbol: "sparkles", metric: .pages, target: 1000),
+        .init(id: "manga-series-1", title: String(localized: "Complete the shelf"), detail: String(localized: "Finish every volume on the shelf of a series with at least two files, with no numbering gaps."), symbol: "rectangle.stack.fill", metric: .series, target: 1),
+        .init(id: "manga-streak-3", title: String(localized: "Find the rhythm"), detail: String(localized: "Read manga 3 days in a row."), symbol: "flame", metric: .streak, target: 3),
+        .init(id: "manga-streak-7", title: String(localized: "A week-long adventure"), detail: String(localized: "Read manga 7 days in a row."), symbol: "flame.fill", metric: .streak, target: 7),
+        .init(id: "manga-days-30", title: String(localized: "Thirty days"), detail: String(localized: "Read manga on 30 different days."), symbol: "calendar", metric: .activeDays, target: 30),
+        .init(id: "manga-goal-5", title: String(localized: "Goal master"), detail: String(localized: "Meet your daily manga page goal on 5 different days."), symbol: "target", metric: .goalDays, target: 5)
     ]
 }
 

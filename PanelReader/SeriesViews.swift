@@ -19,7 +19,7 @@ struct SeriesLibraryView: View {
             ScrollView {
                 if filtered.isEmpty {
                     ContentUnavailableView(
-                        query.isEmpty ? "No series detected yet" : "No matching series",
+                        query.isEmpty ? String(localized: "No series detected yet") : String(localized: "No matching series"),
                         systemImage: "books.vertical",
                         description: Text("Files such as Nightwing #1, #2 and #3 are grouped automatically.")
                     )
@@ -39,7 +39,7 @@ struct SeriesLibraryView: View {
                 }
             }
             .comicHubSurface(when: store.activeReaderProfile == .comics)
-            .navigationTitle("Seriler")
+            .navigationTitle("Series")
             .searchable(text: $query, prompt: "Search series")
             .task(id: signature) {
                 cachedSeries = SeriesService.series(from: store.profileLibraryBooks)
@@ -126,7 +126,7 @@ struct SeriesDetailView: View {
                 if !series.editions.isEmpty {
                     HStack {
                         ForEach(Array(series.editions).sorted { $0.rawValue < $1.rawValue }) { edition in
-                            Text(edition.rawValue)
+                            Text(edition.localizedName)
                                 .font(.caption.bold())
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 5)
@@ -147,7 +147,7 @@ struct SeriesDetailView: View {
 
                                 VStack(alignment: .leading, spacing: 5) {
                                     let parsed = SeriesService.info(for: book)
-                                    Text(parsed.issueNumber.map { "Issue #\(formatIssue($0))" } ?? "Part \(index + 1)")
+                                    Text(parsed.issueNumber.map { String(localized: "Issue #\(formatIssue($0))") } ?? String(localized: "Part \(index + 1)"))
                                         .font(.caption.bold())
                                         .foregroundStyle(.secondary)
                                     Text(book.displayTitle)
@@ -157,7 +157,7 @@ struct SeriesDetailView: View {
                                     HStack {
                                         Text("\(book.displayProgressPercent)%")
                                         if let volume = parsed.volume { Text("• Vol. \(volume)") }
-                                        if parsed.edition != .standard { Text("• \(parsed.edition.rawValue)") }
+                                        if parsed.edition != .standard { Text(verbatim: "• \(parsed.edition.localizedName)") }
                                     }
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -259,7 +259,7 @@ private struct StoryArcCreatorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create") {
                         let ordered = store.libraryBooks.filter { selection.contains($0.id) }.map(\.id)
-                        store.createStoryArc(name: name.isEmpty ? "Reading Order" : name, bookIDs: ordered)
+                        store.createStoryArc(name: name.isEmpty ? String(localized: "Reading Order") : name, bookIDs: ordered)
                         dismiss()
                     }
                     .disabled(selection.isEmpty)
