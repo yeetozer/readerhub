@@ -9,7 +9,7 @@ mac:  launches the ad-hoc signed Mac Catalyst build and captures the main window
 The 2.1.5 source no longer contains the in-app SCREENSHOT_ROUTE hooks used by the old
 ComicPort pipeline, so only the first screen (bundled classics library) is automated.
 """
-import json, pathlib, subprocess, sys, time
+import json, os, pathlib, subprocess, sys, time
 
 BUNDLE_ID = 'com.yeetozer.readerhub'
 OUT = pathlib.Path('screenshots'); OUT.mkdir(exist_ok=True)
@@ -43,9 +43,11 @@ def ipad():
                             'tell application "System Events" to keystroke (ASCII character 29) using command down'],
                            capture_output=True)
             time.sleep(3)
-        run('xcrun', 'simctl', 'launch', udid, BUNDLE_ID)
+        lang = os.environ.get('SCREENSHOT_LANG', '').strip()
+        lang_args = ['-AppleLanguages', f'({lang})', '-AppleLocale', lang] if lang else []
+        run('xcrun', 'simctl', 'launch', udid, BUNDLE_ID, *lang_args)
         time.sleep(25)  # first launch imports bundled classics
-        path = folder / f'01_home_{orientation}.png'
+        path = folder / (f'01_home_{orientation}' + (f'_{lang}' if lang else '') + '.png')
         run('xcrun', 'simctl', 'io', udid, 'screenshot', str(path))
         size = run('sips', '-g', 'pixelWidth', '-g', 'pixelHeight', str(path))
         manifest.append(dict(path=str(path), simulator=device['name'], orientation=orientation, size=size))
