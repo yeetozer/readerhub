@@ -16,38 +16,38 @@ struct BookLookupView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack { Text("ISBN ile kitap bilgisi").font(.title2.bold()); Spacer(); Button("Kapat") { dismiss() } }
-                Text("Ara düğmesi yalnızca ISBN numarasını Open Library’ye gönderir. Önerileri inceleyip eksik bilgileri tamamlayabilir veya kapağı seçebilirsin.")
+                HStack { Text("Book info by ISBN").font(.title2.bold()); Spacer(); Button("Close") { dismiss() } }
+                Text("Search sends only the ISBN to Open Library. You can review the suggestions, fill in missing details or choose a cover.")
                     .font(.callout).foregroundStyle(.secondary)
                 HStack {
-                    TextField("ISBN-10 veya ISBN-13", text: $isbn).textFieldStyle(.roundedBorder).onSubmit { lookup() }
-                    Button("Ara", systemImage: "magnifyingglass") { lookup() }.disabled(busy || BookISBN.normalized(isbn) == nil)
+                    TextField("ISBN-10 or ISBN-13", text: $isbn).textFieldStyle(.roundedBorder).onSubmit { lookup() }
+                    Button("Search", systemImage: "magnifyingglass") { lookup() }.disabled(busy || BookISBN.normalized(isbn) == nil)
                 }
-                if busy { ProgressView("Open Library’den alınıyor…") }
+                if busy { ProgressView("Fetching from Open Library…") }
                 if let message { Text(message).foregroundStyle(.secondary).textSelection(.enabled) }
                 if let suggestion {
                     let metadata = suggestion.metadata
-                    LabeledContent("Kitap", value: metadata.title ?? "—")
-                    LabeledContent("Yazar", value: metadata.authors.joined(separator: ", "))
-                    LabeledContent("Yayınevi", value: metadata.publisher ?? "—")
-                    LabeledContent("Yayın yılı", value: metadata.publicationYear ?? "—")
-                    LabeledContent("Dil", value: metadata.language ?? "—")
+                    LabeledContent("Book", value: metadata.title ?? "—")
+                    LabeledContent("Author", value: metadata.authors.joined(separator: ", "))
+                    LabeledContent("Publisher", value: metadata.publisher ?? "—")
+                    LabeledContent("Publication year", value: metadata.publicationYear ?? "—")
+                    LabeledContent("Language", value: metadata.language ?? "—")
                     LabeledContent("ISBN", value: metadata.isbn ?? "—")
                     if let summary = metadata.summary { Text(summary).textSelection(.enabled) }
-                    Text("Mevcut bilgiler ve elle boş bırakılmış alanlar korunur. Kütüphanedeki kitap adı değişmez.").font(.caption).foregroundStyle(.secondary)
-                    Button("Eksik bilgileri tamamla") {
+                    Text("Existing details and fields you left empty on purpose are kept. The book title in your library won’t change.").font(.caption).foregroundStyle(.secondary)
+                    Button("Fill in missing details") {
                         message = store.applyBookSuggestion(bookID: bookID, metadata: metadata)
                     }.buttonStyle(.borderedProminent).disabled(busy)
                     if let coverID = suggestion.coverID {
                         Divider()
                         if let coverData, let image = UIImage(data: coverData) {
                             Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 300)
-                            Button("Bu kapağı kullan") { saveCover(coverData, isbn: metadata.isbn ?? "") }.disabled(busy)
+                            Button("Use this cover") { saveCover(coverData, isbn: metadata.isbn ?? "") }.disabled(busy)
                         } else {
-                            Button("Kapak önerisini yükle", systemImage: "photo") { loadCover(coverID) }.disabled(busy)
+                            Button("Load suggested cover", systemImage: "photo") { loadCover(coverID) }.disabled(busy)
                         }
                     }
-                    Link("Open Library kaydını aç", destination: URL(string: "https://openlibrary.org/isbn/\(metadata.isbn ?? "")")!)
+                    Link("Open Open Library record", destination: URL(string: "https://openlibrary.org/isbn/\(metadata.isbn ?? "")")!)
                 }
             }.padding(24)
         }

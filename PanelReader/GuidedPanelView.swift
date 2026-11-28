@@ -108,7 +108,7 @@ struct GuidedPanelReader: View {
             .buttonStyle(.plain)
 
             VStack(spacing: 1) {
-                Text(overview ? "Whole Page" : "Panel \(min(panelIndex + 1, max(1, panels.count))) / \(max(1, panels.count))")
+                Text(overview ? String(localized: "Whole Page") : String(localized: "Panel \(min(panelIndex + 1, max(1, panels.count))) / \(max(1, panels.count))"))
                     .font(.caption.bold())
                     .monospacedDigit()
                 HStack(spacing: 5) {

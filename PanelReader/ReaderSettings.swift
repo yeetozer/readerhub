@@ -6,12 +6,25 @@ enum CropStrength: String, Codable, CaseIterable, Identifiable, Equatable, Senda
     case normal = "Normal"
     case maximum = "Maximum"
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .light: return String(localized: "Light")
+        case .normal: return String(localized: "Normal")
+        case .maximum: return String(localized: "Maximum")
+        }
+    }
 }
 
 enum ReaderFitMode: String, Codable, CaseIterable, Identifiable, Equatable, Sendable {
     case fitPage = "Fit Page"
     case fitWidth = "Fit Width"
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .fitPage: return String(localized: "Fit Page")
+        case .fitWidth: return String(localized: "Fit Width")
+        }
+    }
 }
 
 enum ReaderPageLayout: String, Codable, CaseIterable, Identifiable, Equatable, Sendable {
@@ -20,6 +33,13 @@ enum ReaderPageLayout: String, Codable, CaseIterable, Identifiable, Equatable, S
     case double = "Two Pages"
 
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .automatic: return String(localized: "Automatic")
+        case .single: return String(localized: "Single Page")
+        case .double: return String(localized: "Two Pages")
+        }
+    }
 
     var systemImage: String {
         switch self {
@@ -39,6 +59,15 @@ enum ComicEnhancePreset: String, Codable, CaseIterable, Identifiable, Equatable,
     case soft = "Soft"
 
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .off: return String(localized: "Off")
+        case .clarity: return String(localized: "Clarity")
+        case .vivid: return String(localized: "Vivid")
+        case .ink: return String(localized: "Ink")
+        case .soft: return String(localized: "Soft")
+        }
+    }
 
     var contrast: Double {
         switch self {
@@ -97,6 +126,19 @@ enum ReaderTranslationLanguage: String, Codable, CaseIterable, Identifiable, Equ
     case korean = "Korean"
 
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .turkish: return String(localized: "Turkish")
+        case .english: return String(localized: "English")
+        case .italian: return String(localized: "Italian")
+        case .german: return String(localized: "German")
+        case .french: return String(localized: "French")
+        case .spanish: return String(localized: "Spanish")
+        case .portuguese: return String(localized: "Portuguese")
+        case .japanese: return String(localized: "Japanese")
+        case .korean: return String(localized: "Korean")
+        }
+    }
 
     var localeIdentifier: String {
         switch self {
@@ -118,6 +160,13 @@ enum ReaderPageGap: String, Codable, CaseIterable, Identifiable, Equatable, Send
     case small = "Small"
     case normal = "Normal"
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .none: return String(localized: "None")
+        case .small: return String(localized: "Small")
+        case .normal: return String(localized: "Normal")
+        }
+    }
 
     var points: CGFloat {
         switch self {
@@ -141,6 +190,12 @@ enum MangaReadingStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case paged = "Manga"
     case webtoon = "Webtoon"
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .paged: return String(localized: "Manga")
+        case .webtoon: return String(localized: "Webtoon")
+        }
+    }
 }
 
 struct ReaderSettings: Codable, Equatable, Sendable {

@@ -28,7 +28,7 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var readingJournalEntries: [ReadingJournalEntry] = []
     @Published private(set) var bookHub = BookHubState()
     @Published private(set) var isBootstrapped: Bool = false
-    @Published private(set) var bootstrapMessage: String = "Reader Hub hazırlanıyor…"
+    @Published private(set) var bootstrapMessage: String = String(localized: "Preparing Reader Hub…")
     @Published private(set) var pendingQuickAction: PanelQuickAction?
 
     // Stage 18 — desktop organization / local sources / folder-based sync.
@@ -36,7 +36,7 @@ final class LibraryStore: ObservableObject {
     @Published private(set) var sourceFolders: [ComicPortSourceFolder] = []
     @Published private(set) var sourceScanInProgress: Bool = false
     @Published private(set) var syncLocation: ComicPortSyncLocation?
-    @Published private(set) var syncStatusMessage: String = "Sync folder not configured"
+    @Published private(set) var syncStatusMessage: String = String(localized: "Sync folder not configured")
     @Published private(set) var syncLastRun: Date?
     @Published private(set) var sourceNotice: String?
     @Published private(set) var lastSessionSummary: ComicPortReadingSessionSummary?
@@ -135,7 +135,7 @@ final class LibraryStore: ObservableObject {
                 from: data
            ) {
             syncLocation = decoded
-            syncStatusMessage = "Ready • \(decoded.displayName)"
+            syncStatusMessage = String(localized: "Ready • \(decoded.displayName)")
         }
     }
 
@@ -161,7 +161,7 @@ final class LibraryStore: ObservableObject {
     func bootstrap() async {
         guard !isBootstrapped, !bootstrapStarted else { return }
         bootstrapStarted = true
-        bootstrapMessage = "Kütüphane yükleniyor…"
+        bootstrapMessage = String(localized: "Loading library…")
 
         let paths = LibraryBootstrapPaths(
             documents: documentsURL,
@@ -208,7 +208,7 @@ final class LibraryStore: ObservableObject {
         pencilAnnotationPageKeys = loaded.pencilAnnotationPageKeys
         smartSearchKnownIndexIDs = loaded.smartSearchKnownIndexIDs
 
-        bootstrapMessage = "Ana ekran hazırlanıyor…"
+        bootstrapMessage = String(localized: "Preparing home screen…")
         if loaded.libraryMetadataChanged {
             scheduleLibrarySave()
         }
@@ -258,7 +258,7 @@ final class LibraryStore: ObservableObject {
             let ext = url.pathExtension.lowercased()
             guard ext == "pdf" || ext == "epub" ||
                     ComicArchiveFormat.supportedExtensions.contains(ext) else {
-                importError = "Reader Hub cannot open this file type."
+                importError = String(localized: "Reader Hub cannot open this file type.")
                 return
             }
 
@@ -397,7 +397,7 @@ final class LibraryStore: ObservableObject {
             save()
             return true
         } catch {
-            importError = "Kapak onarılamadı: \(error.localizedDescription)"
+            importError = String(localized: "Couldn't repair cover: \(error.localizedDescription)")
             return false
         }
     }
@@ -525,7 +525,7 @@ final class LibraryStore: ObservableObject {
     func importFile(_ source: URL) {
         let ext = source.pathExtension.lowercased()
         guard ext == "pdf" || ext == "epub" || ComicArchiveFormat.supportedExtensions.contains(ext) else {
-            importError = "Supported formats: PDF, EPUB, CBZ, CBR/RAR5, CB7/7z, CBT/TAR and ZIP."
+            importError = String(localized: "Supported formats: PDF, EPUB, CBZ, CBR/RAR5, CB7/7z, CBT/TAR and ZIP.")
             return
         }
 
@@ -607,7 +607,7 @@ final class LibraryStore: ObservableObject {
 
                 try self.finishPreparedImport(prepared, coversDirectory: coversDirectory, importProfile: importProfile)
             } catch {
-                self.importError = "Import failed: \(error.localizedDescription)"
+                self.importError = String(localized: "Import failed: \(error.localizedDescription)")
             }
         }
     }
@@ -703,7 +703,7 @@ final class LibraryStore: ObservableObject {
             if let generatedCoverName {
                 try? fm.removeItem(at: coversURL.appendingPathComponent(generatedCoverName))
             }
-            importError = "This comic is already in your library."
+            importError = String(localized: "This comic is already in your library.")
 
         } else {
             let targetName = prepared.targetURL.lastPathComponent
@@ -738,7 +738,7 @@ final class LibraryStore: ObservableObject {
         )
         let summary = metadata.summary
             ?? localMatch?.record.description
-            ?? "Metadata imported from ComicInfo.xml."
+            ?? String(localized: "Metadata imported from ComicInfo.xml.")
 
         let info = OfflineComicInfo(
             displayTitle: metadata.displayTitle(fallback: book.title),
@@ -753,7 +753,7 @@ final class LibraryStore: ObservableObject {
             embeddedSubject: nil,
             detectedText: "",
             summary: summary,
-            confidenceNote: "Verified metadata was read from ComicInfo.xml inside this comic archive. Everything was processed locally on this device.",
+            confidenceNote: String(localized: "Verified metadata was read from ComicInfo.xml inside this comic archive. Everything was processed locally on this device."),
             databaseMatch: localMatch?.record,
             databaseConfidence: localMatch?.confidence,
             metadataAuthority: .verified,
@@ -785,7 +785,7 @@ final class LibraryStore: ObservableObject {
     /// Repairs stale metadata before launching the reader. Returns nil when ready.
     func readerLaunchError(for id: UUID) -> String? {
         guard let index = books.firstIndex(where: { $0.id == id }) else {
-            return "This comic is no longer in the library."
+            return String(localized: "This comic is no longer in the library.")
         }
 
         let url = fileURL(for: books[index])
@@ -800,11 +800,11 @@ final class LibraryStore: ObservableObject {
             books[index].fileAvailable = false
             books[index].isInLibrary = false
             save()
-            return "The comic file is not on this device. Re-import the same comic file and Reader Hub will reconnect its saved data."
+            return String(localized: "The comic file is not on this device. Re-import the same comic file and Reader Hub will reconnect its saved data.")
         }
 
         guard books[index].pageCount > 0 else {
-            return "This file contains no readable comic pages."
+            return String(localized: "This file contains no readable comic pages.")
         }
 
         return nil
@@ -978,7 +978,7 @@ final class LibraryStore: ObservableObject {
                 save()
             }
         } catch {
-            importError = "Could not save offline book info: \(error.localizedDescription)"
+            importError = String(localized: "Could not save offline book info: \(error.localizedDescription)")
         }
     }
 
@@ -991,7 +991,7 @@ final class LibraryStore: ObservableObject {
             annotationRevision &+= 1
             if wasNew { evaluateAchievements() }
         } catch {
-            importError = "Could not save Pencil note: \(error.localizedDescription)"
+            importError = String(localized: "Could not save Pencil note: \(error.localizedDescription)")
         }
     }
 
@@ -1043,7 +1043,7 @@ final class LibraryStore: ObservableObject {
             evaluateAchievements()
             return panel
         } catch {
-            importError = "Could not save panel: \(error.localizedDescription)"
+            importError = String(localized: "Could not save panel: \(error.localizedDescription)")
             return nil
         }
     }
@@ -1106,7 +1106,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveTextNotes() {
-        persistInBackground(textNotes, to: textNotesURL, errorPrefix: "Could not save text notes")
+        persistInBackground(textNotes, to: textNotesURL, errorPrefix: String(localized: "Could not save text notes"))
     }
 
     private func loadSavedPanels() {
@@ -1116,7 +1116,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveSavedPanels() {
-        persistInBackground(savedPanels, to: savedPanelsURL, errorPrefix: "Could not save My Panels")
+        persistInBackground(savedPanels, to: savedPanelsURL, errorPrefix: String(localized: "Could not save My Panels"))
     }
 
 
@@ -1181,7 +1181,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveReadingJournal() {
-        persistInBackground(readingJournalEntries, to: readingJournalURL, errorPrefix: "Could not save Reading Journal")
+        persistInBackground(readingJournalEntries, to: readingJournalURL, errorPrefix: String(localized: "Could not save Reading Journal"))
     }
 
     func archive(_ book: ComicBook) {
@@ -1208,7 +1208,7 @@ final class LibraryStore: ObservableObject {
     func restoreToLibrary(_ book: ComicBook) {
         guard let i = books.firstIndex(where: { $0.id == book.id }) else { return }
         guard books[i].fileAvailable && fm.fileExists(atPath: fileURL(for: books[i]).path) else {
-            importError = "The original comic file is not on this device. Import the same comic again and Reader Hub will reconnect its saved data."
+            importError = String(localized: "The original comic file is not on this device. Import the same comic again and Reader Hub will reconnect its saved data.")
             return
         }
         books[i].isInLibrary = true
@@ -1335,7 +1335,7 @@ final class LibraryStore: ObservableObject {
         analytics.daily = rebuilt
     }
 
-    func bookTitle(for id: UUID) -> String { books.first(where: { $0.id == id })?.title ?? "Unknown comic" }
+    func bookTitle(for id: UUID) -> String { books.first(where: { $0.id == id })?.title ?? String(localized: "Unknown comic") }
 
     private func ensureDirectories() {
         try? fm.createDirectory(at: booksURL, withIntermediateDirectories: true)
@@ -1409,7 +1409,7 @@ final class LibraryStore: ObservableObject {
             try data.write(to: metadataURL, options: .atomic)
             scheduleComicPortSyncExport()
         } catch {
-            importError = "Could not save library: \(error.localizedDescription)"
+            importError = String(localized: "Could not save library: \(error.localizedDescription)")
         }
     }
 
@@ -1431,7 +1431,7 @@ final class LibraryStore: ObservableObject {
         persistInBackground(
             analytics,
             to: analyticsURL,
-            errorPrefix: "Could not save reading statistics"
+            errorPrefix: String(localized: "Could not save reading statistics")
         )
         scheduleComicPortSyncExport()
     }
@@ -1642,10 +1642,10 @@ final class LibraryStore: ObservableObject {
                 }
             }
         } catch {
-            importError = "Could not remember source folder: \(error.localizedDescription)"
+            importError = String(localized: "Could not remember source folder: \(error.localizedDescription)")
         }
         #else
-        importError = "Source folders are currently optimized for Reader Hub on Mac."
+        importError = String(localized: "Source folders are currently optimized for Reader Hub on Mac.")
         #endif
     }
 
@@ -1807,17 +1807,17 @@ final class LibraryStore: ObservableObject {
                 bookmarkData: bookmark
             )
             persistSyncLocation()
-            syncStatusMessage = "Ready • \(folder.lastPathComponent)"
+            syncStatusMessage = String(localized: "Ready • \(folder.lastPathComponent)")
 
             Task { @MainActor [weak self] in
                 await self?.performComicPortSync(importRemoteFirst: true)
             }
         } catch {
             syncStatusMessage =
-                "Could not configure sync: \(error.localizedDescription)"
+                String(localized: "Could not configure sync: \(error.localizedDescription)")
         }
         #else
-        syncStatusMessage = "Sync Folder is currently optimized for Reader Hub on Mac."
+        syncStatusMessage = String(localized: "Sync Folder is currently optimized for Reader Hub on Mac.")
         #endif
     }
 
@@ -1826,7 +1826,7 @@ final class LibraryStore: ObservableObject {
         pendingSyncExport = nil
         syncLocation = nil
         syncLastRun = nil
-        syncStatusMessage = "Sync folder not configured"
+        syncStatusMessage = String(localized: "Sync folder not configured")
         UserDefaults.standard.removeObject(
             forKey: syncLocationDefaultsKey
         )
@@ -1866,7 +1866,7 @@ final class LibraryStore: ObservableObject {
     ) async {
         #if targetEnvironment(macCatalyst)
         guard let location = syncLocation else {
-            syncStatusMessage = "Sync folder not configured"
+            syncStatusMessage = String(localized: "Sync folder not configured")
             return
         }
 
@@ -1924,11 +1924,11 @@ final class LibraryStore: ObservableObject {
             guard !Task.isCancelled else { return }
             syncLastRun = .now
             syncStatusMessage = importRemoteFirst
-                ? "Synced • \(location.displayName)"
-                : "Auto-saved • \(location.displayName)"
+                ? String(localized: "Synced • \(location.displayName)")
+                : String(localized: "Auto-saved • \(location.displayName)")
         } catch {
             syncStatusMessage =
-                "Sync failed: \(error.localizedDescription)"
+                String(localized: "Sync failed: \(error.localizedDescription)")
         }
         #endif
     }
@@ -2142,7 +2142,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveStoryArcs() {
-        persistInBackground(storyArcs, to: storyArcsURL, errorPrefix: "Could not save reading orders")
+        persistInBackground(storyArcs, to: storyArcsURL, errorPrefix: String(localized: "Could not save reading orders"))
     }
 
     // MARK: - Reader settings
@@ -2221,7 +2221,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveReaderSettings() {
-        persistInBackground(readerSettingsByBook, to: readerSettingsURL, errorPrefix: "Could not save reader settings")
+        persistInBackground(readerSettingsByBook, to: readerSettingsURL, errorPrefix: String(localized: "Could not save reader settings"))
     }
 
     private func loadDefaultReaderSettings() {
@@ -2231,7 +2231,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveDefaultReaderSettings() {
-        persistInBackground(defaultReaderSettings, to: defaultReaderSettingsURL, errorPrefix: "Could not save default reader settings")
+        persistInBackground(defaultReaderSettings, to: defaultReaderSettingsURL, errorPrefix: String(localized: "Could not save default reader settings"))
     }
 
 
@@ -2248,7 +2248,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func saveAchievements() {
-        persistInBackground(achievementProfile, to: achievementsURL, errorPrefix: "Could not save achievements")
+        persistInBackground(achievementProfile, to: achievementsURL, errorPrefix: String(localized: "Could not save achievements"))
     }
 
     private func bootstrapAchievementsIfNeeded() {
@@ -2691,7 +2691,7 @@ extension LibraryStore {
             throw NSError(
                 domain: "PanelReader.Backup",
                 code: 2,
-                userInfo: [NSLocalizedDescriptionKey: "This backup was created by a newer Reader Hub backup format."]
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "This backup was created by a newer Reader Hub backup format.")]
             )
         }
 
@@ -2975,29 +2975,29 @@ extension LibraryStore {
     func clearSessionSummary() { lastSessionSummary = nil }
 
     func applyBookSuggestion(bookID: UUID, metadata: BookBibliography) -> String {
-        guard let index = books.firstIndex(where: { $0.id == bookID }), books[index].contentKind == .book else { return "Kitap bulunamadı." }
-        if let current = books[index].bookMetadata?.isbn.flatMap(BookISBN.normalized), current != metadata.isbn { return "Önerinin ISBN numarası kayıtlı kitapla eşleşmiyor." }
+        guard let index = books.firstIndex(where: { $0.id == bookID }), books[index].contentKind == .book else { return String(localized: "Book not found.") }
+        if let current = books[index].bookMetadata?.isbn.flatMap(BookISBN.normalized), current != metadata.isbn { return String(localized: "The suggestion's ISBN doesn't match the saved book.") }
         let current = books[index].bookMetadata ?? BookBibliography()
         let updated = current.fillingMissingFields(from: metadata)
-        guard current != updated else { return "Tamamlanacak eksik bilgi yok. Mevcut bilgiler korundu." }
+        guard current != updated else { return String(localized: "There's no missing information to fill in. Existing details were kept.") }
         books[index].bookMetadata = updated
         save()
-        return "Eksik bilgiler tamamlandı."
+        return String(localized: "Missing details were filled in.")
     }
 
     func applyBookCoverSuggestion(bookID: UUID, data: Data, isbn: String) async -> String {
-        guard let book = books.first(where: { $0.id == bookID }), book.contentKind == .book else { return "Kitap bulunamadı." }
-        if let current = book.bookMetadata?.isbn.flatMap(BookISBN.normalized), current != isbn { return "Önerinin ISBN numarası kayıtlı kitapla eşleşmiyor." }
+        guard let book = books.first(where: { $0.id == bookID }), book.contentKind == .book else { return String(localized: "Book not found.") }
+        if let current = book.bookMetadata?.isbn.flatMap(BookISBN.normalized), current != isbn { return String(localized: "The suggestion's ISBN doesn't match the saved book.") }
         let name = "\(bookID.uuidString).jpg"
         let target = coversURL.appendingPathComponent(name)
         do {
             try await Task.detached(priority: .utility) { try data.write(to: target, options: .atomic) }.value
-            guard let index = books.firstIndex(where: { $0.id == bookID }) else { return "Kitap bulunamadı." }
+            guard let index = books.firstIndex(where: { $0.id == bookID }) else { return String(localized: "Book not found.") }
             books[index].thumbnailFileName = name
             books[index].coverRevision &+= 1
             save()
-            return "Kapak kaydedildi."
-        } catch { return "Kapak kaydedilemedi: \(error.localizedDescription)" }
+            return String(localized: "Cover saved.")
+        } catch { return String(localized: "Couldn't save cover: \(error.localizedDescription)") }
     }
 
     func setCover(bookID: UUID, page: Int) async -> Bool {
@@ -3022,7 +3022,7 @@ extension LibraryStore {
             save()
             return true
         } catch {
-            importError = "Cover could not be changed: \(error.localizedDescription)"
+            importError = String(localized: "Cover could not be changed: \(error.localizedDescription)")
             return false
         }
     }
@@ -3041,15 +3041,15 @@ extension LibraryStore {
         language: String? = nil
     ) async -> String {
         guard let index = books.firstIndex(where: { $0.id == bookID }) else {
-            return "Book not found."
+            return String(localized: "Book not found.")
         }
 
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if books[index].contentKind == .book {
-            guard !cleanTitle.isEmpty else { return "Kitap adı boş olamaz." }
+            guard !cleanTitle.isEmpty else { return String(localized: "Book title can't be empty.") }
             if let isbn, !isbn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                BookISBN.normalized(isbn) == nil {
-                return "ISBN geçerli değil. ISBN-10 veya ISBN-13 numarasını kontrol et."
+                return String(localized: "The ISBN isn't valid. Check the ISBN-10 or ISBN-13 number.")
             }
             var bibliography = books[index].bookMetadata ?? BookBibliography()
             if let isbn {
@@ -3084,7 +3084,7 @@ extension LibraryStore {
             embeddedSubject: previous?.embeddedSubject,
             detectedText: previous?.detectedText ?? "",
             summary: books[index].contentKind == .book ? summary.trimmingCharacters(in: .whitespacesAndNewlines) : (summary.nilIfBlank ?? previous?.summary ?? ""),
-            confidenceNote: "Edited locally by the Reader Hub user.",
+            confidenceNote: String(localized: "Edited locally by the Reader Hub user."),
             databaseMatch: previous?.databaseMatch,
             databaseConfidence: previous?.databaseConfidence,
             metadataAuthority: .verified,
@@ -3108,7 +3108,7 @@ extension LibraryStore {
         save()
 
         guard writeComicInfo, books[index].type == .cbz, books[index].fileAvailable else {
-            return "Metadata saved locally."
+            return String(localized: "Metadata saved locally.")
         }
 
         let source = fileURL(for: books[index])
@@ -3143,10 +3143,10 @@ extension LibraryStore {
             books[index].type = .cbz
             CBZService.cleanTemporaryExtraction(for: source)
             save()
-            return "Metadata saved and ComicInfo.xml written to a normalized CBZ."
+            return String(localized: "Metadata saved and ComicInfo.xml written to a normalized CBZ.")
         } catch {
             try? fm.removeItem(at: temp)
-            return "Metadata saved locally, but ComicInfo.xml write-back failed: \(error.localizedDescription)"
+            return String(localized: "Metadata saved locally, but ComicInfo.xml write-back failed: \(error.localizedDescription)")
         }
     }
 
@@ -3157,10 +3157,10 @@ extension LibraryStore {
         bottomCrop: Double
     ) async -> String {
         guard let book = books.first(where: { $0.id == bookID }),
-              book.type == .pdf else { return "Select a PDF comic first." }
+              book.type == .pdf else { return String(localized: "Select a PDF comic first.") }
         let source = fileURL(for: book)
         let output = documentsURL.appendingPathComponent(
-            "ComicPort-Clean-\(UUID().uuidString).cbz"
+            "ReaderHub-Clean-\(UUID().uuidString).cbz"
         )
         do {
             try await Task.detached(priority: .userInitiated) {
@@ -3174,18 +3174,18 @@ extension LibraryStore {
                 )
             }.value
             importFile(output)
-            return "Clean CBZ created and queued for import. The original PDF was not changed."
+            return String(localized: "Clean CBZ created and queued for import. The original PDF was not changed.")
         } catch {
-            return "Cleaner failed: \(error.localizedDescription)"
+            return String(localized: "Cleaner failed: \(error.localizedDescription)")
         }
     }
 
     func repairArchive(bookID: UUID) async -> String {
         guard let book = books.first(where: { $0.id == bookID }),
-              book.type == .cbz else { return "Select an archive comic first." }
+              book.type == .cbz else { return String(localized: "Select an archive comic first.") }
         let source = fileURL(for: book)
         let output = documentsURL.appendingPathComponent(
-            "ComicPort-Repaired-\(UUID().uuidString).cbz"
+            "ReaderHub-Repaired-\(UUID().uuidString).cbz"
         )
         do {
             try await Task.detached(priority: .userInitiated) {
@@ -3196,9 +3196,9 @@ extension LibraryStore {
                 )
             }.value
             importFile(output)
-            return "Repaired CBZ created with natural page order and queued for import. Original file was not changed."
+            return String(localized: "Repaired CBZ created with natural page order and queued for import. Original file was not changed.")
         } catch {
-            return "Repair failed: \(error.localizedDescription)"
+            return String(localized: "Repair failed: \(error.localizedDescription)")
         }
     }
 
@@ -3707,7 +3707,7 @@ extension LibraryStore {
     }
 
     private func saveBookHubState() {
-        persistInBackground(bookHub, to: bookHubURL, errorPrefix: "Book Hub bilgileri kaydedilemedi")
+        persistInBackground(bookHub, to: bookHubURL, errorPrefix: String(localized: "Could not save Book Hub data"))
     }
 
     func saveBookHubCollection(id: UUID = UUID(), name: String, bookIDs: Set<UUID>) {

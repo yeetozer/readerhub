@@ -205,18 +205,18 @@ enum ComicRecommendationEngine {
             let reason: String
             if let occasion, occasion.broadTheme || occasionRelevance > 0 {
                 reason = occasion.daysAway == 0
-                    ? "\(occasion.title) bugün olduğu için bunu öneriyorum"
-                    : "\(occasion.title) yaklaştığından bunu öneriyorum • \(occasion.daysAway) gün kaldı"
+                    ? String(localized: "Recommended because it’s \(occasion.title) today")
+                    : String(localized: "Recommended for the upcoming \(occasion.title) • \(occasion.daysAway) days left")
             } else if let bestCharacter, bestCharacter.1 > 0 {
-                reason = "\(bestCharacter.0) ilgine göre"
+                reason = String(localized: "Based on your interest in \(bestCharacter.0)")
             } else if let bestTag, bestTag.1 > 0 {
-                reason = "\(bestTag.0) tarzını sevdiğin için"
+                reason = String(localized: "Because you like \(bestTag.0)")
             } else if let bestCreator, bestCreator.1 > 0 {
-                reason = "\(bestCreator.0) ilgine göre"
+                reason = String(localized: "Based on your interest in \(bestCreator.0)")
             } else if publisherScore > 0 {
-                reason = "\(displayPublisher(record.publisher)) okumalarına göre"
+                reason = String(localized: "Based on your \(displayPublisher(record.publisher)) reading")
             } else {
-                reason = "Reader Hub'ın offline seçkilerinden"
+                reason = String(localized: "From Reader Hub’s offline picks")
             }
 
             recommendations.append(

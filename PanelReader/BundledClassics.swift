@@ -13,7 +13,16 @@ struct BundledClassic: Codable, Sendable, Identifiable {
     let replacesSHA256: [String]?
     let sha256: String
     let summary: String
+    let summaryEN: String?
     let rights: String
+
+    /// Turkish `summary` when the app runs in Turkish; otherwise the English `summaryEN` (falls back to `summary`).
+    var localizedSummary: String {
+        let preferred = Bundle.main.preferredLocalizations.first ?? ""
+        let isTurkish = preferred.hasPrefix("tr") || (preferred.isEmpty && Locale.current.language.languageCode == .turkish)
+        if isTurkish { return summary }
+        return summaryEN ?? summary
+    }
 }
 
 enum BundledClassics {
@@ -83,7 +92,7 @@ enum BundledClassics {
             let coverName = "classic-\(entry.id.uuidString).png"
             let cover = coversDirectory.appendingPathComponent(coverName)
             if !fm.fileExists(atPath: cover.path) { try fm.copyItem(at: resources.appendingPathComponent(entry.coverFileName), to: cover) }
-            var metadata = BookBibliography(title: entry.title, authors: [entry.author], publisher: "Book Hub Classics", language: "en", publicationYear: entry.year, summary: entry.summary)
+            var metadata = BookBibliography(title: entry.title, authors: [entry.author], publisher: "Book Hub Classics", language: "en", publicationYear: entry.year, summary: entry.localizedSummary)
             for field in ["title", "authors", "publisher", "language", "publicationYear", "summary"] { metadata.sources[field] = .embedded }
             let book = ComicBook(id: entry.id, title: entry.title, storedFileName: name, type: .epub, pageCount: entry.chapterCount, thumbnailFileName: coverName, contentKind: .book, bookMetadata: metadata, sourceIdentity: "bookhub-classic:\(entry.id.uuidString)")
             books.append(book)

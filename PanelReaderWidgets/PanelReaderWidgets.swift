@@ -53,10 +53,10 @@ struct ContinueReadingWidgetView: View {
             }
 
             Spacer()
-            Text("DEVAM ET")
+            Text("READ")
                 .font(.caption2.bold())
                 .foregroundStyle(.cyan)
-            Text("Son okuduğun çizgi romana dön")
+            Text("Jump back into your library")
                 .font(.headline)
                 .lineLimit(2)
             Text("Reader Hub")
@@ -83,13 +83,13 @@ struct ReadingGoalWidgetView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Text("GÜNLÜK HEDEF")
+            Text("DAILY GOAL")
                 .font(.caption2.bold())
                 .foregroundStyle(.green)
-            Text("Bugünkü okuma hedefini kontrol et")
+            Text("Check today’s reading goal")
                 .font(.headline)
                 .lineLimit(2)
-            Text("Hedef ve istatistikler uygulamada")
+            Text("Opens goal and stats in the app")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -110,14 +110,14 @@ struct ComicDayWidgetView: View {
                     .foregroundStyle(.purple)
                 Spacer()
                 if let event = entry.specialDay {
-                    Text(event.daysAway == 0 ? "BUGÜN" : "\(event.daysAway) GÜN")
+                    Text(event.daysAway == 0 ? String(localized: "TODAY") : String(localized: "IN \(event.daysAway) DAYS"))
                         .font(.caption2.bold())
                         .foregroundStyle(.purple)
                 }
             }
 
             Spacer()
-            Text("ÇİZGİ ROMAN TAKVİMİ")
+            Text("COMIC CALENDAR")
                 .font(.caption2.bold())
                 .foregroundStyle(.purple)
 
@@ -129,7 +129,7 @@ struct ComicDayWidgetView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Yaklaşan özel günü Reader Hub'da gör")
+                Text("See upcoming comic days in Reader Hub")
                     .font(.headline)
                     .lineLimit(2)
             }
@@ -147,8 +147,8 @@ struct PanelContinueWidget: Widget {
         StaticConfiguration(kind: kind, provider: PanelWidgetProvider()) { entry in
             ContinueReadingWidgetView(entry: entry)
         }
-        .configurationDisplayName("Okumaya Devam")
-        .description("Reader Hub'da son okuduğun çizgi romana hızlıca dön.")
+        .configurationDisplayName("Open Reader Hub")
+        .description("A quick shortcut into your Reader Hub library.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -160,8 +160,8 @@ struct PanelGoalWidget: Widget {
         StaticConfiguration(kind: kind, provider: PanelWidgetProvider()) { entry in
             ReadingGoalWidgetView(entry: entry)
         }
-        .configurationDisplayName("Okuma Hedefi")
-        .description("Günlük okuma hedefin için hızlı giriş.")
+        .configurationDisplayName("Reading Goal")
+        .description("A quick shortcut to your daily reading goal.")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -173,8 +173,8 @@ struct PanelComicDayWidget: Widget {
         StaticConfiguration(kind: kind, provider: PanelWidgetProvider()) { entry in
             ComicDayWidgetView(entry: entry)
         }
-        .configurationDisplayName("Çizgi Roman Günü")
-        .description("Yaklaşan çizgi roman özel gününü gösterir.")
+        .configurationDisplayName("Comic Day")
+        .description("Shows the next upcoming comic day.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -196,14 +196,14 @@ private enum WidgetComicCalendar {
     }
 
     private static let fixed: [FixedEvent] = [
-        .init(title: "Superman Day", month: 4, day: 18),
-        .init(title: "X-Men Day", month: 5, day: 13),
-        .init(title: "Spider-Man Day", month: 8, day: 1),
-        .init(title: "Read Comics in Public Day", month: 8, day: 28),
-        .init(title: "National Comic Book Day", month: 9, day: 25),
-        .init(title: "Wonder Woman Day", month: 10, day: 21),
-        .init(title: "Stan Lee Birthday", month: 12, day: 28),
-        .init(title: "Batman Comic Anniversary", month: 3, day: 30)
+        .init(title: String(localized: "Superman Day"), month: 4, day: 18),
+        .init(title: String(localized: "X-Men Day"), month: 5, day: 13),
+        .init(title: String(localized: "Spider-Man Day"), month: 8, day: 1),
+        .init(title: String(localized: "Read Comics in Public Day"), month: 8, day: 28),
+        .init(title: String(localized: "National Comic Book Day"), month: 9, day: 25),
+        .init(title: String(localized: "Wonder Woman Day"), month: 10, day: 21),
+        .init(title: String(localized: "Stan Lee Birthday"), month: 12, day: 28),
+        .init(title: String(localized: "Batman Comic Anniversary"), month: 3, day: 30)
     ]
 
     static func next(from date: Date, calendar: Calendar = .current) -> WidgetComicDay? {
@@ -225,7 +225,7 @@ private enum WidgetComicCalendar {
                 ordinal: 3,
                 calendar: calendar
             ), batman >= start {
-                candidates.append((batman, "Batman Day"))
+                candidates.append((batman, String(localized: "Batman Day")))
             }
 
             if let fcbd = nthWeekday(
@@ -235,7 +235,7 @@ private enum WidgetComicCalendar {
                 ordinal: 1,
                 calendar: calendar
             ), fcbd >= start {
-                candidates.append((fcbd, "Free Comic Book Day"))
+                candidates.append((fcbd, String(localized: "Free Comic Book Day")))
             }
         }
 

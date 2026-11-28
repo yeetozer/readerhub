@@ -11,12 +11,19 @@ enum StorageOptimizationPreset: String, CaseIterable, Identifiable, Sendable {
     case maximumSavings = "Maximum Savings"
 
     var id: String { rawValue }
+    var localizedName: String {
+        switch self {
+        case .high: return String(localized: "High Quality")
+        case .balanced: return String(localized: "Balanced")
+        case .maximumSavings: return String(localized: "Maximum Savings")
+        }
+    }
 
     var detail: String {
         switch self {
-        case .high: return "Sharper art · ideal for large displays"
-        case .balanced: return "Recommended · strong savings with good detail"
-        case .maximumSavings: return "Smallest files · more visible compression"
+        case .high: return String(localized: "Sharper art · ideal for large displays")
+        case .balanced: return String(localized: "Recommended · strong savings with good detail")
+        case .maximumSavings: return String(localized: "Smallest files · more visible compression")
         }
     }
 
@@ -78,12 +85,12 @@ enum StorageOptimizerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .fileMissing: return "The comic file is not available on this device."
-        case .invalidPDF: return "The PDF could not be opened."
-        case .noPages: return "No readable comic pages were found."
-        case .imageDecodeFailed: return "A comic page could not be converted."
-        case .couldNotCreateArchive: return "The optimized comic archive could not be created."
-        case .outputInvalid: return "The optimized copy failed validation, so the original was left untouched."
+        case .fileMissing: return String(localized: "The comic file is not available on this device.")
+        case .invalidPDF: return String(localized: "The PDF could not be opened.")
+        case .noPages: return String(localized: "No readable comic pages were found.")
+        case .imageDecodeFailed: return String(localized: "A comic page could not be converted.")
+        case .couldNotCreateArchive: return String(localized: "The optimized comic archive could not be created.")
+        case .outputInvalid: return String(localized: "The optimized copy failed validation, so the original was left untouched.")
         }
     }
 }

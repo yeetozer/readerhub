@@ -17,5 +17,5 @@ enum ComicPortPlatform {
         #endif
     }
 
-    static let sharedCodebaseMessage = "iPad + Mac · Shared Core"
+    static let sharedCodebaseMessage = String(localized: "iPad + Mac · Shared Core")
 }

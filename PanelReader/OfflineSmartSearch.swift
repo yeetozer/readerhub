@@ -118,7 +118,7 @@ enum OfflineOCRIndexer {
             throw NSError(
                 domain: "PanelReader.OCR",
                 code: 10,
-                userInfo: [NSLocalizedDescriptionKey: "PDF could not be opened for OCR."]
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "PDF could not be opened for OCR.")]
             )
         }
 
@@ -291,7 +291,7 @@ enum SmartSearchDiskService {
                         bookID: book.id,
                         bookTitle: book.title,
                         page: nil,
-                        snippet: "Başlık eşleşmesi",
+                        snippet: String(localized: "Title match"),
                         kind: .title
                     )
                 )

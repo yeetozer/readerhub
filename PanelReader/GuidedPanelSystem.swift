@@ -139,7 +139,7 @@ enum GuidedPanelEngine {
             throw NSError(
                 domain: "PanelReader.GuidedPanel",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "The page could not be rendered for Guided Panel View."]
+                userInfo: [NSLocalizedDescriptionKey: String(localized: "The page could not be rendered for Guided Panel View.")]
             )
         }
 

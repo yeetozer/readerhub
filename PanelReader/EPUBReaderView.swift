@@ -44,52 +44,52 @@ struct EPUBReaderView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Kapat", systemImage: "xmark") { persist(); dismiss() }.keyboardShortcut(.escape, modifiers: [])
-                Text(book?.title ?? "Kitap").font(.headline).lineLimit(1)
+                Button("Close", systemImage: "xmark") { persist(); dismiss() }.keyboardShortcut(.escape, modifiers: [])
+                Text(book?.title ?? String(localized: "Book")).font(.headline).lineLimit(1)
                 Spacer()
-                Menu("Bölümler", systemImage: "list.bullet") {
+                Menu("Chapters", systemImage: "list.bullet") {
                     ForEach(publication?.chapters ?? []) { item in Button(item.title) { go(to: item.id) } }
                 }
-                Menu("Bağlantılar", systemImage: "link") {
+                Menu("Links", systemImage: "link") {
                     ForEach(Array(links.enumerated()), id: \.offset) { _, link in
                         Button((text as NSString).substring(with: NSRange(location: link.location, length: link.length))) { openLink(link.url) }
                     }
                 }.disabled(links.isEmpty)
-                Button("Görseller", systemImage: "photo") { showImages = true }.disabled(images.isEmpty)
-                Button("Yer imleri", systemImage: "bookmark") { showBookmarks = true }
-                Button(state.bookmarks.contains(chapter) ? "Yer imini kaldır" : "Yer imi ekle", systemImage: state.bookmarks.contains(chapter) ? "bookmark.fill" : "bookmark") {
+                Button("Images", systemImage: "photo") { showImages = true }.disabled(images.isEmpty)
+                Button("Bookmarks", systemImage: "bookmark") { showBookmarks = true }
+                Button(state.bookmarks.contains(chapter) ? String(localized: "Remove bookmark") : String(localized: "Add bookmark"), systemImage: state.bookmarks.contains(chapter) ? "bookmark.fill" : "bookmark") {
                     if state.bookmarks.contains(chapter) { state.bookmarks.remove(chapter) } else { state.bookmarks.insert(chapter) }
                     persist()
                 }
             }.padding()
             HStack {
-                Button("Yazıyı küçült", systemImage: "textformat.size.smaller") { state.fontSize = max(14, state.fontSize - 2); persist() }
-                Text("\(Int(state.fontSize)) punto").font(.caption).monospacedDigit()
-                Button("Yazıyı büyüt", systemImage: "textformat.size.larger") { state.fontSize = min(36, state.fontSize + 2); persist() }
-                Picker("Yazı tipi", selection: $state.fontFamily) {
-                    ForEach(EPUBFontFamily.allCases) { Text($0.rawValue).tag($0) }
+                Button("Decrease text size", systemImage: "textformat.size.smaller") { state.fontSize = max(14, state.fontSize - 2); persist() }
+                Text("\(Int(state.fontSize)) pt").font(.caption).monospacedDigit()
+                Button("Increase text size", systemImage: "textformat.size.larger") { state.fontSize = min(36, state.fontSize + 2); persist() }
+                Picker("Font", selection: $state.fontFamily) {
+                    ForEach(EPUBFontFamily.allCases) { Text($0.title).tag($0) }
                 }.pickerStyle(.menu).onChange(of: state.fontFamily) { _, _ in persist() }
-                Picker("Sayfa görünümü", selection: $twoPages) {
-                    Text("Tek sayfa").tag(false)
-                    Text("Çift sayfa").tag(true)
+                Picker("Page layout", selection: $twoPages) {
+                    Text("Single page").tag(false)
+                    Text("Two pages").tag(true)
                 }.pickerStyle(.segmented).frame(width: 210)
-                Menu("Metin düzeni", systemImage: "text.alignleft") {
-                    Picker("Satır aralığı", selection: $state.lineSpacing) {
-                        Text("Sık").tag(3.0); Text("Normal").tag(7.0); Text("Geniş").tag(14.0)
+                Menu("Text layout", systemImage: "text.alignleft") {
+                    Picker("Line spacing", selection: $state.lineSpacing) {
+                        Text("Tight").tag(3.0); Text("Normal").tag(7.0); Text("Wide").tag(14.0)
                     }
-                    Picker("Kenar boşluğu", selection: $state.horizontalMargin) {
-                        Text("Dar").tag(16.0); Text("Normal").tag(30.0); Text("Geniş").tag(60.0)
+                    Picker("Margins", selection: $state.horizontalMargin) {
+                        Text("Narrow").tag(16.0); Text("Normal").tag(30.0); Text("Wide").tag(60.0)
                     }
                 }
                 .onChange(of: state.lineSpacing) { _, _ in persist() }
                 .onChange(of: state.horizontalMargin) { _, _ in persist() }
                 Spacer()
-                Button("İşaretle", systemImage: "highlighter") { addHighlight() }.disabled(selection.length == 0)
-                Button("Notlar", systemImage: "note.text") { note = store.textNote(bookID: bookID, page: chapter)?.text ?? ""; showNotes = true }
+                Button("Highlight", systemImage: "highlighter") { addHighlight() }.disabled(selection.length == 0)
+                Button("Notes", systemImage: "note.text") { note = store.textNote(bookID: bookID, page: chapter)?.text ?? ""; showNotes = true }
                 Menu {
-                    themeOption("Aydınlık mod", icon: "sun.max", theme: .normal)
-                    themeOption("Gece modu", icon: "moon.stars", theme: .night)
-                    themeOption("Sepya", icon: "book.closed", theme: .sepia)
+                    themeOption(String(localized: "Light mode"), icon: "sun.max", theme: .normal)
+                    themeOption(String(localized: "Night mode"), icon: "moon.stars", theme: .night)
+                    themeOption(String(localized: "Sepia"), icon: "book.closed", theme: .sepia)
                     Divider()
                     ForEach(EPUBReadingArtwork.allCases) { artwork in
                         Button {
@@ -101,15 +101,15 @@ struct EPUBReaderView: View {
                         }
                     }
                 } label: {
-                    Label("Tema", systemImage: "circle.lefthalf.filled")
+                    Label("Theme", systemImage: "circle.lefthalf.filled")
                 }
                 .onChange(of: state.theme) { _, _ in persist() }
             }.padding(.horizontal).padding(.bottom, 8)
             Divider()
             if let error {
-                ContentUnavailableView("Kitap açılamadı", systemImage: "exclamationmark.triangle", description: Text(error))
+                ContentUnavailableView("Couldn't open book", systemImage: "exclamationmark.triangle", description: Text(error))
             } else if !chapterLoaded {
-                ProgressView("Bölüm açılıyor…").frame(maxWidth: .infinity, maxHeight: .infinity)
+                ProgressView("Opening chapter…").frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 EPUBTextView(text: text, chapter: chapter, fontSize: state.fontSize, fontFamily: state.fontFamily, theme: state.theme, artwork: state.readingArtwork,
                     lineSpacing: state.lineSpacing, horizontalMargin: state.readingArtwork == .antiqueBook ? max(40, state.horizontalMargin) : state.horizontalMargin, links: links, images: images, imageData: inlineImages, jump: jump, openLink: openLink, highlights: state.highlights.filter { $0.chapter == chapter }, selection: $selection, fraction: $state.scrollFraction, characterOffset: $state.characterOffset, page: $page, pageCount: $pageCount, visiblePages: $visiblePages, turn: pageTurn, twoPages: twoPages)
@@ -123,23 +123,23 @@ struct EPUBReaderView: View {
             }
             Divider()
             HStack {
-                Button("Önceki sayfa", systemImage: "chevron.left") {
+                Button("Previous page", systemImage: "chevron.left") {
                     if page > 0 { pageTurn -= 1 } else { go(to: chapter - 1, atEnd: true) }
                 }.disabled(!chapterLoaded || (chapter == 0 && page == 0)).keyboardShortcut(.leftArrow, modifiers: [])
                 Spacer()
                 VStack(spacing: 4) {
-                    Text("Sayfa \(pageLabel)/\(pageCount) · Bölüm \(chapter + 1)/\(publication?.chapters.count ?? 0)")
+                    Text("Page \(pageLabel)/\(pageCount) · Chapter \(chapter + 1)/\(publication?.chapters.count ?? 0)")
                         .font(.caption).monospacedDigit()
                     ProgressView(value: (Double(chapter) + state.scrollFraction) / Double(max(1, publication?.chapters.count ?? 1)))
                         .frame(width: 180).tint(.brown)
                 }
                 Spacer()
                 if page + visiblePages < pageCount || chapter + 1 < (publication?.chapters.count ?? 0) {
-                    Button("Sonraki sayfa", systemImage: "chevron.right") {
+                    Button("Next page", systemImage: "chevron.right") {
                         if page + visiblePages < pageCount { pageTurn += 1 } else { go(to: chapter + 1) }
                     }.disabled(!chapterLoaded).keyboardShortcut(.rightArrow, modifiers: [])
                 } else {
-                    Button("Kitabı tamamladım", systemImage: "checkmark.circle") { persist(); store.setStatus(id: bookID, status: .completed); dismiss() }.disabled(publication == nil || !chapterLoaded)
+                    Button("Mark book as finished", systemImage: "checkmark.circle") { persist(); store.setStatus(id: bookID, status: .completed); dismiss() }.disabled(publication == nil || !chapterLoaded)
                 }
             }.padding()
         }
@@ -167,7 +167,7 @@ struct EPUBReaderView: View {
         }
         .sheet(isPresented: $showImages) {
             VStack {
-                HStack { Text("Bölüm görselleri").font(.title2.bold()); Spacer(); Button("Kapat") { showImages = false } }.padding()
+                HStack { Text("Chapter images").font(.title2.bold()); Spacer(); Button("Close") { showImages = false } }.padding()
                 ScrollView {
                     LazyVStack(spacing: 24) {
                         ForEach(images) { item in EPUBChapterImageView(item: item) }
@@ -177,34 +177,34 @@ struct EPUBReaderView: View {
         }
         .sheet(isPresented: $showNotes) {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Bölüm \(chapter + 1) notları").font(.title2.bold())
+                Text("Chapter \(chapter + 1) notes").font(.title2.bold())
                 TextEditor(text: $note).frame(minWidth: 350, minHeight: 250)
                 HStack {
-                    Button("Vazgeç") { showNotes = false }
+                    Button("Cancel") { showNotes = false }
                     Spacer()
-                    Button("Kaydet") { store.saveTextNote(bookID: bookID, page: chapter, text: note); showNotes = false }.buttonStyle(.borderedProminent)
+                    Button("Save") { store.saveTextNote(bookID: bookID, page: chapter, text: note); showNotes = false }.buttonStyle(.borderedProminent)
                 }
             }.padding()
         }
         .sheet(isPresented: $showBookmarks) {
             VStack(alignment: .leading) {
-                HStack { Text("Yer imleri ve işaretler").font(.title2.bold()); Spacer(); Button("Kapat") { showBookmarks = false } }
+                HStack { Text("Bookmarks and highlights").font(.title2.bold()); Spacer(); Button("Close") { showBookmarks = false } }
                 List {
                     ForEach(state.bookmarks.sorted(), id: \.self) { index in
                         HStack {
-                            Button("Bölüm \(index + 1)") { go(to: index); showBookmarks = false }
+                            Button("Chapter \(index + 1)") { go(to: index); showBookmarks = false }
                             Spacer()
-                            Button("Kaldır") { state.bookmarks.remove(index); persist() }
+                            Button("Remove") { state.bookmarks.remove(index); persist() }
                         }
                     }
                     ForEach(state.highlights) { highlight in
                         HStack {
-                            Button("Bölüm \(highlight.chapter + 1): \(highlight.quote)") { go(to: highlight.chapter); showBookmarks = false }.lineLimit(2)
+                            Button("Chapter \(highlight.chapter + 1): \(highlight.quote)") { go(to: highlight.chapter); showBookmarks = false }.lineLimit(2)
                             Spacer()
-                            Button("Kaldır") { state.highlights.removeAll { $0.id == highlight.id }; persist() }
+                            Button("Remove") { state.highlights.removeAll { $0.id == highlight.id }; persist() }
                         }
                     }
-                    if state.bookmarks.isEmpty && state.highlights.isEmpty { Text("Henüz yer imi veya işaret yok.") }
+                    if state.bookmarks.isEmpty && state.highlights.isEmpty { Text("No bookmarks or highlights yet.") }
                 }
             }.padding().frame(minWidth: 450, minHeight: 350)
         }
@@ -580,8 +580,8 @@ private struct EPUBChapterImageView: View {
     @State private var loaded = false
     var body: some View {
         VStack(spacing: 8) {
-            if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 800).accessibilityLabel(item.caption.isEmpty ? "Kitap görseli" : item.caption) }
-            else if loaded { Label("Bu görsel gösterilemiyor.", systemImage: "photo") }
+            if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 800).accessibilityLabel(item.caption.isEmpty ? String(localized: "Book image") : item.caption) }
+            else if loaded { Label("This image can't be displayed.", systemImage: "photo") }
             else { ProgressView() }
             if !item.caption.isEmpty { Text(item.caption).font(.caption) }
         }

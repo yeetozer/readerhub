@@ -62,7 +62,7 @@ struct PDFComicReader: View {
         if let loaded = box.document, loaded.pageCount > 0 {
             document = loaded
         } else {
-            errorMessage = "The PDF could not be read. The original file was left unchanged."
+            errorMessage = String(localized: "The PDF could not be read. The original file was left unchanged.")
         }
         loading = false
     }

@@ -32,10 +32,10 @@ struct BookDetailView: View {
                             bibliographyCard(book)
                             if let classic = BundledClassics.catalog.first(where: { $0.id == book.id }) {
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Label("Book Hub Klasikleri", systemImage: "books.vertical").font(.headline)
-                                    Text("İngilizce özgün metin · Kamu malı klasik eser").font(.subheadline)
-                                    Text("Book Hub için hazırlanmış metin baskısı ve kapak.").font(.caption).foregroundStyle(.secondary)
-                                    Link("Kaynak baskı ve eser bilgileri", destination: classic.sourceURL)
+                                    Label("Book Hub Classics", systemImage: "books.vertical").font(.headline)
+                                    Text("Original English text · Public-domain classic").font(.subheadline)
+                                    Text("Text edition and cover prepared for Book Hub.").font(.caption).foregroundStyle(.secondary)
+                                    Link("Source edition and work details", destination: classic.sourceURL)
                                 }.padding().frame(maxWidth: .infinity, alignment: .leading)
                                     .comicHubMaterial(.thinMaterial, in: RoundedRectangle(cornerRadius: 20))
                             }
@@ -126,10 +126,10 @@ struct BookDetailView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 Text(book.displayTitle).font(.largeTitle.bold())
-                Label(book.contentKind == .book ? "\(book.pageCount) \(book.type == .epub ? "bölüm" : "sayfa")" : "\(book.pageCount) pages", systemImage: "book.pages")
-                Label(book.contentKind == .book ? "%\(book.displayProgressPercent) okundu · \(book.type == .epub ? "bölüm" : "sayfa") \(book.displayCurrentPage)/\(book.pageCount)" : "\(book.displayProgressPercent)% read · page \(book.displayCurrentPage)/\(book.pageCount)", systemImage: "chart.line.uptrend.xyaxis")
+                Label(book.contentKind == .book ? (book.type == .epub ? String(localized: "\(book.pageCount) chapters") : String(localized: "\(book.pageCount) pages")) : String(localized: "\(book.pageCount) pages"), systemImage: "book.pages")
+                Label(book.contentKind == .book && book.type == .epub ? String(localized: "\(book.displayProgressPercent)% read · chapter \(book.displayCurrentPage)/\(book.pageCount)") : String(localized: "\(book.displayProgressPercent)% read · page \(book.displayCurrentPage)/\(book.pageCount)"), systemImage: "chart.line.uptrend.xyaxis")
                 ProgressView(value: book.displayProgress).frame(maxWidth: 320)
-                if let date = book.lastReadAt { Label { Text(book.contentKind == .book ? "Son okuma: " : "Last read ") + Text(date, style: .relative) } icon: { Image(systemName: "clock") } }
+                if let date = book.lastReadAt { Label { Text(book.contentKind == .book ? String(localized: "Last read: ") : String(localized: "Last read ")) + Text(date, style: .relative) } icon: { Image(systemName: "clock") } }
                 Spacer(minLength: 0)
             }
             .foregroundStyle(.secondary)
@@ -146,14 +146,14 @@ struct BookDetailView: View {
                         showReader = true
                     }
                 } label: {
-                    Label(book.contentKind == .book ? (book.currentPage > 0 || (book.epubState?.scrollFraction ?? 0) > 0 ? "Okumaya devam et" : "Okumaya başla") : (book.currentPage > 0 ? "Continue Reading" : "Start Reading"), systemImage: "play.fill")
+                    Label(book.contentKind == .book ? (book.currentPage > 0 || (book.epubState?.scrollFraction ?? 0) > 0 ? String(localized: "Continue reading") : String(localized: "Start reading")) : (book.currentPage > 0 ? String(localized: "Continue Reading") : String(localized: "Start Reading")), systemImage: "play.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                Button { store.updateProgress(id: book.id, page: 0) } label: { Label(book.contentKind == .book ? "Baştan başla" : "Start Over", systemImage: "arrow.counterclockwise") }
+                Button { store.updateProgress(id: book.id, page: 0) } label: { Label(book.contentKind == .book ? String(localized: "Start over") : String(localized: "Start Over"), systemImage: "arrow.counterclockwise") }
                     .buttonStyle(.bordered)
             } else {
-                Label(book.contentKind == .book ? "Dosya bu Mac'te değil · aynı kitabı içe aktararak yeniden bağlayabilirsin" : "File is not on this Mac · import the same comic to reconnect", systemImage: "externaldrive.badge.xmark")
+                Label(book.contentKind == .book ? String(localized: "File is not on this Mac · import the same book to reconnect") : String(localized: "File is not on this Mac · import the same comic to reconnect"), systemImage: "externaldrive.badge.xmark")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -162,17 +162,17 @@ struct BookDetailView: View {
 
     private func metadataControls(_ book: ComicBook) -> some View {
         HStack(spacing: 16) {
-            Button { store.toggleFavorite(id: book.id) } label: { Label(book.contentKind == .book ? (book.favorite ? "Favori" : "Favorilere ekle") : (book.favorite ? "Favorite" : "Add Favorite"), systemImage: book.favorite ? "heart.fill" : "heart") }
+            Button { store.toggleFavorite(id: book.id) } label: { Label(book.contentKind == .book ? (book.favorite ? String(localized: "Favorited") : String(localized: "Add to favorites")) : (book.favorite ? String(localized: "Favorite") : String(localized: "Add Favorite")), systemImage: book.favorite ? "heart.fill" : "heart") }
             Menu { ForEach(ReadingStatus.allCases) { status in Button(status.label(forBooks: book.contentKind == .book)) { store.setStatus(id: book.id, status: status) } } } label: { Label(book.readingStatus.label(forBooks: book.contentKind == .book), systemImage: book.readingStatus.systemImage) }
-            Menu { Button(book.contentKind == .book ? "Puan yok" : "No rating") { store.setRating(id: book.id, rating: 0) }; ForEach(1...5, id: \.self) { n in Button(String(repeating: "★", count: n)) { store.setRating(id: book.id, rating: n) } } } label: { Label(book.rating == 0 ? (book.contentKind == .book ? "Puan ver" : "Rate") : "\(book.rating)/5", systemImage: "star.fill") }
+            Menu { Button(book.contentKind == .book ? String(localized: "No rating") : String(localized: "No rating")) { store.setRating(id: book.id, rating: 0) }; ForEach(1...5, id: \.self) { n in Button(String(repeating: "★", count: n)) { store.setRating(id: book.id, rating: n) } } } label: { Label(book.rating == 0 ? (book.contentKind == .book ? String(localized: "Rate book") : String(localized: "Rate")) : "\(book.rating)/5", systemImage: "star.fill") }
             Divider().frame(height: 20)
-            Button { showMetadataEditor = true } label: { Label(book.contentKind == .book ? "Kitap bilgilerini düzenle" : "Edit Metadata", systemImage: "pencil.and.list.clipboard") }
+            Button { showMetadataEditor = true } label: { Label(book.contentKind == .book ? String(localized: "Edit book details") : String(localized: "Edit Metadata"), systemImage: "pencil.and.list.clipboard") }
             if book.contentKind == .manga {
-                Button { showMangaSeriesEditor = true } label: { Label("Seri ve cilt", systemImage: "books.vertical") }
+                Button { showMangaSeriesEditor = true } label: { Label("Series & volume", systemImage: "books.vertical") }
             }
             if book.type != .epub {
-                Button { showCoverChooser = true } label: { Label(book.contentKind == .book ? "Kapak seç" : "Choose Cover", systemImage: "photo.on.rectangle") }
-                Button { showRepairLab = true } label: { Label(book.type == .pdf ? "Clean PDF" : "Repair CBZ", systemImage: "wand.and.stars") }
+                Button { showCoverChooser = true } label: { Label(book.contentKind == .book ? String(localized: "Choose cover") : String(localized: "Choose Cover"), systemImage: "photo.on.rectangle") }
+                Button { showRepairLab = true } label: { Label(book.type == .pdf ? String(localized: "Clean PDF") : String(localized: "Repair CBZ"), systemImage: "wand.and.stars") }
             }
             Spacer()
         }
@@ -230,12 +230,12 @@ struct BookDetailView: View {
     @ViewBuilder private func storageControls(_ book: ComicBook) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(book.contentKind == .book ? "Kütüphane ve depolama" : "Library & Storage", systemImage: "externaldrive")
+                Label(book.contentKind == .book ? String(localized: "Library & storage") : String(localized: "Library & Storage"), systemImage: "externaldrive")
                     .font(.title2.bold())
                 Spacer()
                 if book.fileAvailable && book.type != .epub {
                     Button { showStorageOptimizer = true } label: {
-                        Label(book.contentKind == .book ? "Depolamayı optimize et" : "Optimize Storage", systemImage: "wand.and.stars")
+                        Label(book.contentKind == .book ? String(localized: "Optimize storage") : String(localized: "Optimize Storage"), systemImage: "wand.and.stars")
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -243,15 +243,15 @@ struct BookDetailView: View {
 
             HStack {
                 if book.isArchived {
-                    Button { store.unarchive(book) } label: { Label(book.contentKind == .book ? "Arşivden geri al" : "Return from Archive", systemImage: "arrow.uturn.backward") }
+                    Button { store.unarchive(book) } label: { Label(book.contentKind == .book ? String(localized: "Restore from archive") : String(localized: "Return from Archive"), systemImage: "arrow.uturn.backward") }
                 } else {
-                    Button { store.archive(book) } label: { Label(book.contentKind == .book ? "Arşivle" : "Archive", systemImage: "archivebox") }
+                    Button { store.archive(book) } label: { Label(book.contentKind == .book ? String(localized: "Archive book") : String(localized: "Archive"), systemImage: "archivebox") }
                 }
 
                 if book.isInLibrary {
-                    Button { store.removeFromLibrary(book) } label: { Label(book.contentKind == .book ? "Kütüphaneden çıkar" : "Remove from Library", systemImage: "books.vertical") }
+                    Button { store.removeFromLibrary(book) } label: { Label(book.contentKind == .book ? String(localized: "Remove from library") : String(localized: "Remove from Library"), systemImage: "books.vertical") }
                 } else if book.fileAvailable {
-                    Button { store.restoreToLibrary(book) } label: { Label(book.contentKind == .book ? "Kütüphaneye geri al" : "Return to Library", systemImage: "books.vertical.fill") }
+                    Button { store.restoreToLibrary(book) } label: { Label(book.contentKind == .book ? String(localized: "Return to library") : String(localized: "Return to Library"), systemImage: "books.vertical.fill") }
                 }
 
                 Spacer()
@@ -261,18 +261,18 @@ struct BookDetailView: View {
             HStack {
                 if book.fileAvailable {
                     Button(role: .destructive) { confirmFileDelete = true } label: {
-                        Label(book.contentKind == .book ? "Dosyayı sil, kayıtları koru" : "Delete File, Keep Data", systemImage: "externaldrive.badge.minus")
+                        Label(book.contentKind == .book ? String(localized: "Delete file, keep records") : String(localized: "Delete File, Keep Data"), systemImage: "externaldrive.badge.minus")
                     }
                 }
                 Button(role: .destructive) { confirmPermanentDelete = true } label: {
-                    Label(book.contentKind == .book ? "Tamamen sil…" : "Delete Completely…", systemImage: "trash")
+                    Label(book.contentKind == .book ? String(localized: "Delete permanently…") : String(localized: "Delete Completely…"), systemImage: "trash")
                 }
                 Spacer()
             }
             .buttonStyle(.bordered)
 
             if !book.fileAvailable {
-                Text(book.contentKind == .book ? "Kitap dosyası bu Mac'te değil. Okuma geçmişi, ilerleme, puan, favoriler, notlar ve çevrimdışı bilgiler korunuyor." : "The comic file is not on this Mac. Its reading history, progress, rating, favorites, notes and offline information are still saved.")
+                Text(book.contentKind == .book ? String(localized: "The book file is not on this Mac. Reading history, progress, rating, favorites, notes and offline details are kept.") : String(localized: "The comic file is not on this Mac. Its reading history, progress, rating, favorites, notes and offline information are still saved."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -283,17 +283,17 @@ struct BookDetailView: View {
 
     private func bibliographyCard(_ book: ComicBook) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Kitap bilgileri", systemImage: "text.book.closed")
+            Label("Book details", systemImage: "text.book.closed")
                 .font(.title2.bold())
-            Button("ISBN ile bilgi ve kapak bul", systemImage: "magnifyingglass") { showBookLookup = true }
+            Button("Find details and cover by ISBN", systemImage: "magnifyingglass") { showBookLookup = true }
             if let metadata = book.bookMetadata {
-                bibliographyRow("Yazarlar", value: metadata.authors.isEmpty ? nil : metadata.authors.joined(separator: ", "), source: metadata.sources["authors"])
-                bibliographyRow("Yayınevi", value: metadata.publisher, source: metadata.sources["publisher"])
-                bibliographyRow("Yayın yılı", value: metadata.publicationYear, source: metadata.sources["publicationYear"])
+                bibliographyRow(String(localized: "Authors"), value: metadata.authors.isEmpty ? nil : metadata.authors.joined(separator: ", "), source: metadata.sources["authors"])
+                bibliographyRow(String(localized: "Publisher"), value: metadata.publisher, source: metadata.sources["publisher"])
+                bibliographyRow(String(localized: "Publication year"), value: metadata.publicationYear, source: metadata.sources["publicationYear"])
                 bibliographyRow("ISBN", value: metadata.isbn, source: metadata.sources["isbn"])
-                bibliographyRow("Dil", value: metadata.language, source: metadata.sources["language"])
+                bibliographyRow(String(localized: "Language"), value: metadata.language, source: metadata.sources["language"])
             } else {
-                Text("Kitap bilgilerini düzenleyebilir veya aşağıdan yerel analiz başlatabilirsin.")
+                Text("You can edit the book details or start a local analysis below.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -304,7 +304,7 @@ struct BookDetailView: View {
     private func bibliographyRow(_ title: String, value: String?, source: BookMetadataSource?) -> some View {
         HStack(alignment: .top) {
             Text(title).foregroundStyle(.secondary).frame(width: 90, alignment: .leading)
-            Text(value ?? "Eklenmedi").frame(maxWidth: .infinity, alignment: .leading)
+            Text(value ?? String(localized: "Not added")).frame(maxWidth: .infinity, alignment: .leading)
             if value != nil, let source {
                 Text(source.label)
                     .font(.caption2).foregroundStyle(.secondary)
@@ -315,21 +315,21 @@ struct BookDetailView: View {
     @ViewBuilder private func offlineInfoCard(_ book: ComicBook) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Label(book.contentKind == .book ? "Kitap analizi · Çevrimdışı" : "Book Info · Offline", systemImage: "internaldrive")
+                Label(book.contentKind == .book ? String(localized: "Book analysis · Offline") : String(localized: "Book Info · Offline"), systemImage: "internaldrive")
                     .font(.title2.bold())
                 Spacer()
-                Button { analyze(book, force: true) } label: { Label(book.contentKind == .book ? (info == nil ? "Analiz et" : "Yeniden analiz et") : (info == nil ? "Analyze" : "Analyze Again"), systemImage: "viewfinder") }
+                Button { analyze(book, force: true) } label: { Label(book.contentKind == .book ? (info == nil ? String(localized: "Analyze book") : String(localized: "Analyze book again")) : (info == nil ? String(localized: "Analyze") : String(localized: "Analyze Again")), systemImage: "viewfinder") }
                     .buttonStyle(.borderedProminent)
                     .disabled(analyzing || !book.fileAvailable)
             }
 
             if analyzing {
-                HStack { ProgressView(); Text(book.type == .epub ? "EPUB paketindeki kitap bilgileri okunuyor…" : (book.contentKind == .book ? "Kitap bilgileri ve ilk sayfalar bu Mac'te inceleniyor…" : "Reading metadata and scanning the first pages locally on this Mac…")).foregroundStyle(.secondary) }
+                HStack { ProgressView(); Text(book.type == .epub ? String(localized: "Reading book details from the EPUB package…") : (book.contentKind == .book ? String(localized: "Inspecting book details and first pages on this Mac…") : String(localized: "Reading metadata and scanning the first pages locally on this Mac…"))).foregroundStyle(.secondary) }
             } else if let info {
                 HStack {
-                    LabeledContent(book.contentKind == .book ? "Bulunan başlık" : "Detected title", value: info.displayTitle)
+                    LabeledContent(book.contentKind == .book ? String(localized: "Detected book title") : String(localized: "Detected title"), value: info.displayTitle)
                     if book.contentKind == .book {
-                        Text(info.titleSource?.label ?? "Tahmini")
+                        Text(info.titleSource?.label ?? String(localized: "Estimated"))
                             .font(.caption2.bold()).padding(6)
                             .background(.orange.opacity(0.16), in: Capsule())
                     } else if let authority = info.metadataAuthority {
@@ -350,21 +350,21 @@ struct BookDetailView: View {
                 }
                 if let series = info.series { LabeledContent("Series", value: series) }
                 if let issue = info.issue { LabeledContent("Issue", value: "#\(issue)") }
-                if let year = info.year { LabeledContent(book.contentKind == .book ? "Yayın yılı" : "Year", value: year) }
+                if let year = info.year { LabeledContent(book.contentKind == .book ? String(localized: "Publication year") : String(localized: "Year"), value: year) }
                 if let volume = info.volume { LabeledContent("Volume", value: String(volume)) }
-                if let publisher = info.publisher { LabeledContent(book.contentKind == .book ? "Yayınevi" : "Publisher", value: publisher) }
+                if let publisher = info.publisher { LabeledContent(book.contentKind == .book ? String(localized: "Publisher") : String(localized: "Publisher"), value: publisher) }
                 if let imprint = info.imprint { LabeledContent("Imprint", value: imprint) }
-                if let language = info.languageISO { LabeledContent(book.contentKind == .book ? "Dil" : "Language", value: language) }
+                if let language = info.languageISO { LabeledContent(book.contentKind == .book ? String(localized: "Language") : String(localized: "Language"), value: language) }
                 if let format = info.format { LabeledContent("Format", value: format) }
                 if let storyArc = info.storyArc { LabeledContent("Story Arc", value: storyArc) }
-                if !info.creators.isEmpty { LabeledContent(book.contentKind == .book ? "Yazarlar" : "Creators", value: info.creators.joined(separator: ", ")) }
+                if !info.creators.isEmpty { LabeledContent(book.contentKind == .book ? String(localized: "Authors") : String(localized: "Creators"), value: info.creators.joined(separator: ", ")) }
                 if let characters = info.characters, !characters.isEmpty {
                     LabeledContent("Characters", value: characters.joined(separator: ", "))
                 }
                 if let genres = info.genres, !genres.isEmpty {
                     LabeledContent("Genres", value: genres.joined(separator: ", "))
                 }
-                LabeledContent(book.contentKind == .book ? "Dosya" : "File", value: "\(info.fileType) · \(info.pageCount) \(book.type == .epub ? "bölüm" : (book.contentKind == .book ? "sayfa" : "pages"))")
+                LabeledContent(book.contentKind == .book ? String(localized: "File") : String(localized: "File"), value: "\(info.fileType) · " + (book.type == .epub ? String(localized: "\(info.pageCount) chapters") : String(localized: "\(info.pageCount) pages")))
 
                 if let match = info.databaseMatch {
                     Divider()
@@ -395,18 +395,18 @@ struct BookDetailView: View {
                 }
 
                 Divider()
-                Text(book.contentKind == .book ? "Yerel özet" : "Local summary").font(.headline)
+                Text(book.contentKind == .book ? String(localized: "Local book summary") : String(localized: "Local summary")).font(.headline)
                 Text(info.summary).textSelection(.enabled)
 
                 if !info.detectedText.isEmpty {
-                    DisclosureGroup(book.contentKind == .book ? "Kapakta ve ilk sayfalarda bulunan metin" : "Text detected on cover / first pages") {
+                    DisclosureGroup(book.contentKind == .book ? String(localized: "Text found on the cover and first pages") : String(localized: "Text detected on cover / first pages")) {
                         Text(info.detectedText).font(.callout.monospaced()).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                     }
                 }
 
                 Text(info.confidenceNote).font(.caption).foregroundStyle(.secondary)
             } else {
-                ContentUnavailableView(book.contentKind == .book ? "Henüz analiz edilmedi" : "Not analyzed yet", systemImage: "text.viewfinder", description: Text(book.contentKind == .book ? "Analiz et düğmesine bas. Kitap bilgileri ve metinler bu cihazda incelenir; dosya internete gönderilmez." : "Tap Analyze. The comic stays on your Mac; ComicInfo.xml, OCR and local matching use no API or web service."))
+                ContentUnavailableView(book.contentKind == .book ? String(localized: "Not analyzed yet") : String(localized: "Not analyzed yet"), systemImage: "text.viewfinder", description: Text(book.contentKind == .book ? String(localized: "Tap Analyze. Book details and text are inspected on this device; the file is never uploaded.") : String(localized: "Tap Analyze. The comic stays on your Mac; ComicInfo.xml, OCR and local matching use no API or web service.")))
             }
         }
         .padding()
@@ -494,7 +494,7 @@ private struct ComicMetadataEditorView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? "Saving…" : "Save") {
+                    Button(saving ? String(localized: "Saving…") : String(localized: "Save")) {
                         saving = true
                         Task {
                             status = await store.saveEditedMetadata(
@@ -580,7 +580,7 @@ private struct ComicCoverChooserView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? "Saving…" : "Use This Page") {
+                    Button(saving ? String(localized: "Saving…") : String(localized: "Use This Page")) {
                         saving = true
                         Task {
                             if await store.setCover(bookID: bookID, page: page) { dismiss() }
@@ -663,7 +663,7 @@ private struct ComicRepairLabView: View {
                                 working = false
                             }
                         } label: {
-                            Label(working ? "Converting…" : "Create Clean CBZ", systemImage: "sparkles.rectangle.stack")
+                            Label(working ? String(localized: "Converting…") : String(localized: "Create Clean CBZ"), systemImage: "sparkles.rectangle.stack")
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(working)
@@ -682,7 +682,7 @@ private struct ComicRepairLabView: View {
                                 working = false
                             }
                         } label: {
-                            Label(working ? "Repairing…" : "Create Repaired CBZ", systemImage: "wrench.adjustable")
+                            Label(working ? String(localized: "Repairing…") : String(localized: "Create Repaired CBZ"), systemImage: "wrench.adjustable")
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(working)
@@ -730,35 +730,35 @@ private struct BookBibliographyEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Kitap") {
-                    TextField("Kitap adı", text: $title)
-                    TextField("Yazarlar (virgülle ayır)", text: $authors)
-                    TextField("Yayınevi", text: $publisher)
-                    TextField("Yayın yılı", text: $year)
-                    TextField("ISBN-10 veya ISBN-13", text: $isbn)
+                Section("Book") {
+                    TextField("Book title", text: $title)
+                    TextField("Authors (comma-separated)", text: $authors)
+                    TextField("Publisher", text: $publisher)
+                    TextField("Publication year", text: $year)
+                    TextField("ISBN-10 or ISBN-13", text: $isbn)
                     if isbnInvalid {
-                        Text("ISBN numarasını kontrol et. Boş bırakabilir veya geçerli bir ISBN-10/13 girebilirsin.")
+                        Text("Check the ISBN. You can leave it empty or enter a valid ISBN-10/13.")
                             .font(.caption).foregroundStyle(.red)
                     }
-                    TextField("Dil (ör. tr, en)", text: $language)
+                    TextField("Language (e.g. tr, en)", text: $language)
                 }.listRowBackground(BookHubPalette.surface)
-                Section("Özet") {
-                    TextField("Kitap özeti", text: $summary, axis: .vertical).lineLimit(4...10)
+                Section("Summary") {
+                    TextField("Book summary", text: $summary, axis: .vertical).lineLimit(4...10)
                 }.listRowBackground(BookHubPalette.surface)
                 Section {
-                    Text("Bilgiler bu cihazda saklanır. Elle girdiğin alanlar yeniden analiz sırasında korunur.")
+                    Text("Details are stored on this device. Fields you enter manually are kept when re-analyzing.")
                         .font(.caption).foregroundStyle(.secondary)
                     if let error { Text(error).foregroundStyle(.red) }
                 }.listRowBackground(BookHubPalette.surface)
             }
             .bookHubSurface()
-            .comicHubSurface().navigationTitle("Kitap bilgileri")
+            .comicHubSurface().navigationTitle("Book details")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Vazgeç") { dismiss() }.disabled(saving)
+                    Button("Cancel") { dismiss() }.disabled(saving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(saving ? "Kaydediliyor…" : "Kaydet") {
+                    Button(saving ? String(localized: "Saving…") : String(localized: "Save")) {
                         saving = true
                         Task {
                             let result = await store.saveEditedMetadata(bookID: bookID, title: title, series: "", issue: "", year: year, publisher: publisher, creators: authors, summary: summary, writeComicInfo: false, isbn: isbn, language: language)
@@ -803,37 +803,37 @@ struct MangaSeriesEditorView: View {
         NavigationStack {
             Form {
                 if let book {
-                    Section("Dosya") { Text(book.title).font(.headline) }
+                    Section("File") { Text(book.title).font(.headline) }
                     Section {
-                        TextField("Seri adı", text: $seriesTitle)
-                        TextField("Cilt numarası", text: $volume)
-                        TextField("Bölüm numarası (isteğe bağlı)", text: $chapter)
-                    } header: { Text("Seri düzeni") } footer: {
-                        Text("Aynı seri adını kullanan mangalar birlikte gösterilir. Boş alanlar dosya adından otomatik belirlenir. Bu değişiklikler yalnızca kütüphaneye kaydedilir.")
+                        TextField("Series name", text: $seriesTitle)
+                        TextField("Volume number", text: $volume)
+                        TextField("Chapter number (optional)", text: $chapter)
+                    } header: { Text("Series layout") } footer: {
+                        Text("Manga with the same series name are shown together. Empty fields are detected from the file name. These changes are only saved to the library.")
                     }
                     if let automatic {
-                        Section("Dosya adından bulunan") {
-                            LabeledContent("Seri", value: automatic.seriesTitle)
-                            LabeledContent("Cilt", value: automatic.volume.map(String.init) ?? "Bulunamadı")
-                            LabeledContent("Bölüm", value: automatic.issueNumber.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? "Bulunamadı")
+                        Section("Detected from file name") {
+                            LabeledContent("Series", value: automatic.seriesTitle)
+                            LabeledContent("Volume", value: automatic.volume.map(String.init) ?? String(localized: "Not found"))
+                            LabeledContent("Chapter", value: automatic.issueNumber.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? String(localized: "Not found"))
                         }
                     }
                     if let error { Section { Text(error).foregroundStyle(.red) } }
                     Section {
-                        Button("Otomatik düzeni geri getir") {
+                        Button("Restore automatic layout") {
                             seriesTitle = ""; volume = ""; chapter = ""; error = nil
                         }
-                        Text("Değişiklikleri uygulamak için Kaydet’e bas.").font(.caption).foregroundStyle(.secondary)
+                        Text("Tap Save to apply the changes.").font(.caption).foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("Bu dosya artık kütüphanede bulunmuyor.")
+                    Text("This file is no longer in the library.")
                 }
             }
-            .navigationTitle("Seri ve cilt bilgileri")
+            .navigationTitle("Series & volume details")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Kaydet") {
+                    Button("Save") {
                         do {
                             let value = try MangaSeriesOverride.validated(seriesTitle: seriesTitle, volume: volume, chapter: chapter)
                             store.updateMangaSeries(bookID: bookID, override: value)
@@ -879,33 +879,33 @@ struct MangaBatchSeriesEditorView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Seri adı", text: $seriesTitle)
-                    Toggle("Ciltleri sırayla numaralandır", isOn: $renumber)
+                    TextField("Series name", text: $seriesTitle)
+                    Toggle("Number volumes in order", isOn: $renumber)
                     if renumber {
-                        Stepper("Başlangıç cildi: \(startVolume)", value: $startVolume, in: 1...9999)
+                        Stepper("Starting volume: \(startVolume)", value: $startVolume, in: 1...9999)
                         if selected.count > 10000 - startVolume {
-                            Text("Son cilt numarası 9999’u geçiyor. Başlangıç numarasını küçült.").font(.caption).foregroundStyle(.red)
+                            Text("The last volume number exceeds 9999. Lower the starting number.").font(.caption).foregroundStyle(.red)
                         }
                     }
-                } header: { Text("Ortak seri bilgisi") } footer: {
-                    Text("Yalnızca seçilen dosyalar güncellenir. Numaralandırma kapalıysa mevcut cilt ve bölüm numaraları korunur.")
+                } header: { Text("Shared series details") } footer: {
+                    Text("Only the selected files are updated. If numbering is off, existing volume and chapter numbers are kept.")
                 }
                 if !selected.isEmpty {
                     Section {
                         ForEach(Array(selected.enumerated()), id: \.element) { offset, id in
                             previewRow(id: id, offset: offset)
                         }
-                    } header: { Text("Önizleme · \(selected.count) dosya") } footer: {
-                        Text("Oklarla sırayı değiştir. Numaralandırma bu sırayı izler; aynı seride seçmediğin dosyaların numaraları değiştirilmez.")
+                    } header: { Text("Preview · \(selected.count) files") } footer: {
+                        Text("Use the arrows to reorder. Numbering follows this order; files in the same series you didn't select keep their numbers.")
                     }
                 }
                 Section {
                     HStack {
-                        Button("Görünenleri seç") {
+                        Button("Select visible") {
                             for book in matching where !selected.contains(book.id) { select(book) }
                         }.disabled(matching.isEmpty)
                         Spacer()
-                        Button("Seçimi temizle") { selected = [] }.disabled(selected.isEmpty)
+                        Button("Clear selection") { selected = [] }.disabled(selected.isEmpty)
                     }.buttonStyle(.borderless)
                     ForEach(matching) { book in
                         Toggle(isOn: Binding(get: { selected.contains(book.id) }, set: { value in
@@ -918,16 +918,16 @@ struct MangaBatchSeriesEditorView: View {
                             }
                         }
                     }
-                    if matching.isEmpty { Text("Aramana uygun manga bulunamadı.").foregroundStyle(.secondary) }
-                } header: { Text("Dosyaları seç") }
+                    if matching.isEmpty { Text("No manga match your search.").foregroundStyle(.secondary) }
+                } header: { Text("Select files") }
                 if let error { Section { Text(error).foregroundStyle(.red) } }
             }
-            .searchable(text: $query, prompt: "Dosya veya seri ara")
-            .navigationTitle("Toplu seri düzenle")
+            .searchable(text: $query, prompt: "Search files or series")
+            .navigationTitle("Batch edit series")
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("\(selected.count) dosyaya uygula") {
+                    Button("Apply to \(selected.count) files") {
                         do {
                             try store.updateMangaSeries(bookIDs: selected, seriesTitle: seriesTitle, startVolume: renumber ? startVolume : nil)
                             dismiss()
@@ -949,18 +949,18 @@ struct MangaBatchSeriesEditorView: View {
         HStack {
             Text("\(offset + 1)").monospacedDigit().foregroundStyle(.secondary).frame(width: 26)
             VStack(alignment: .leading, spacing: 4) {
-                Text(books.first { $0.id == id }?.title ?? "Dosya artık mevcut değil").lineLimit(2)
+                Text(books.first { $0.id == id }?.title ?? String(localized: "File no longer exists")).lineLimit(2)
                 if renumber {
-                    Text("Cilt \(startVolume + offset)").font(.caption).foregroundStyle(startVolume + offset > 9999 ? Color.red : Color.secondary)
+                    Text("Volume \(startVolume + offset)").font(.caption).foregroundStyle(startVolume + offset > 9999 ? Color.red : Color.secondary)
                 } else if let book = books.first(where: { $0.id == id }) {
                     Text(MangaHubLibrary.position(book)).font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
             Button { selected.swapAt(offset, offset - 1) } label: { Image(systemName: "arrow.up") }
-                .buttonStyle(.borderless).disabled(offset == 0).accessibilityLabel("Dosyayı yukarı taşı")
+                .buttonStyle(.borderless).disabled(offset == 0).accessibilityLabel("Move file up")
             Button { selected.swapAt(offset, offset + 1) } label: { Image(systemName: "arrow.down") }
-                .buttonStyle(.borderless).disabled(offset == selected.count - 1).accessibilityLabel("Dosyayı aşağı taşı")
+                .buttonStyle(.borderless).disabled(offset == selected.count - 1).accessibilityLabel("Move file down")
         }
     }
 }

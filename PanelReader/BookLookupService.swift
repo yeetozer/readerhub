@@ -9,10 +9,10 @@ enum BookLookupError: LocalizedError {
     case invalidISBN, notFound, unavailable, invalidResponse
     var errorDescription: String? {
         switch self {
-        case .invalidISBN: return "Önce geçerli bir ISBN-10 veya ISBN-13 gir."
-        case .notFound: return "Bu ISBN için Open Library kaydı bulunamadı."
-        case .unavailable: return "Open Library şu anda yanıt vermiyor. Daha sonra tekrar deneyebilirsin."
-        case .invalidResponse: return "Kitap bilgisi yanıtı okunamadı."
+        case .invalidISBN: return String(localized: "Enter a valid ISBN-10 or ISBN-13 first.")
+        case .notFound: return String(localized: "No Open Library record was found for this ISBN.")
+        case .unavailable: return String(localized: "Open Library isn’t responding right now. You can try again later.")
+        case .invalidResponse: return String(localized: "The book information response couldn’t be read.")
         }
     }
 }
@@ -91,7 +91,7 @@ actor BookLookupService {
         configuration.timeoutIntervalForRequest = 15
         configuration.timeoutIntervalForResource = 30
         configuration.httpMaximumConnectionsPerHost = 2
-        configuration.httpAdditionalHeaders = ["User-Agent": "ComicPort/2.3 (ISBN metadata lookup)"]
+        configuration.httpAdditionalHeaders = ["User-Agent": "ReaderHub/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1") (ISBN lookup; https://yeetozer.github.io/readerhub/support/)"]
         return URLSession(configuration: configuration)
     }()
 

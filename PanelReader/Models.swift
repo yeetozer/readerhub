@@ -17,6 +17,14 @@ struct EPUBHighlight: Identifiable, Codable, Hashable, Sendable {
 enum EPUBFontFamily: String, Codable, CaseIterable, Identifiable, Sendable {
     case serif = "Klasik", sans = "Sade", mono = "Eş aralıklı"
     var id: String { rawValue }
+    /// Display name; rawValues above are persisted and must not change.
+    var title: String {
+        switch self {
+        case .serif: return String(localized: "Classic")
+        case .sans: return String(localized: "Plain")
+        case .mono: return String(localized: "Monospaced")
+        }
+    }
 }
 
 enum EPUBReadingArtwork: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -26,9 +34,9 @@ enum EPUBReadingArtwork: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .library: return "Sıcak Kütüphane"
-        case .moonlight: return "Ay Işığı"
-        case .antiqueBook: return "Eski Büyük Kitap"
+        case .library: return String(localized: "Warm Library")
+        case .moonlight: return String(localized: "Moonlight")
+        case .antiqueBook: return String(localized: "Grand Antique Book")
         }
     }
 }
@@ -70,11 +78,10 @@ enum ReadingStatus: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     func label(forBooks: Bool) -> String {
-        guard forBooks else { return rawValue }
         switch self {
-        case .reading: return "Okunuyor"
-        case .toRead: return "Okunacak"
-        case .completed: return "Tamamlandı"
+        case .reading: return String(localized: "Reading")
+        case .toRead: return String(localized: "To Read")
+        case .completed: return String(localized: "Completed")
         }
     }
     var systemImage: String {
@@ -125,10 +132,10 @@ enum ComicPortReaderProfile: String, Codable, CaseIterable, Identifiable, Sendab
 
     var subtitle: String {
         switch self {
-        case .comics: return "Comics and graphic novels"
-        case .manga: return "Manga and right-to-left series"
-        case .books: return "Novels and books"
-        case .mix: return "Everything in one library"
+        case .comics: return String(localized: "Comics and graphic novels")
+        case .manga: return String(localized: "Manga and right-to-left series")
+        case .books: return String(localized: "Novels and books")
+        case .mix: return String(localized: "Everything in one library")
         }
     }
 }
@@ -159,8 +166,8 @@ struct MangaSeriesOverride: Codable, Hashable, Sendable {
         case volume, chapter
         var errorDescription: String? {
             switch self {
-            case .volume: return "Cilt numarası 1–9999 arasında bir tam sayı olmalı."
-            case .chapter: return "Bölüm numarası 0–999999 arasında bir sayı olmalı. Örnek: 12,5"
+            case .volume: return String(localized: "Volume number must be a whole number from 1 to 9999.")
+            case .chapter: return String(localized: "Chapter number must be a number from 0 to 999999. Example: 12.5")
             }
         }
     }
@@ -193,10 +200,10 @@ enum MangaBatchSeriesPlan {
         case title, selection, unavailable, numbering
         var errorDescription: String? {
             switch self {
-            case .title: return "Bir seri adı gir."
-            case .selection: return "En az bir manga dosyası seç; aynı dosya iki kez seçilemez."
-            case .unavailable: return "Seçilen dosyalardan biri artık manga kütüphanesinde değil. Seçimini yenile."
-            case .numbering: return "Cilt numaraları 1–9999 arasında kalmalı. Başlangıç numarasını veya seçimi değiştir."
+            case .title: return String(localized: "Enter a series name.")
+            case .selection: return String(localized: "Select at least one manga file; the same file can't be selected twice.")
+            case .unavailable: return String(localized: "One of the selected files is no longer in the manga library. Refresh your selection.")
+            case .numbering: return String(localized: "Volume numbers must stay between 1 and 9999. Change the starting number or the selection.")
             }
         }
     }
@@ -404,10 +411,10 @@ enum BookMetadataSource: String, Codable, Hashable, Sendable {
     case embedded, filename, inferred, manual, online
     var label: String {
         switch self {
-        case .embedded: return "Dosyadan"
-        case .filename: return "Dosya adından"
-        case .inferred: return "Tahmini"
-        case .manual: return "Elle girildi"
+        case .embedded: return String(localized: "From file")
+        case .filename: return String(localized: "From filename")
+        case .inferred: return String(localized: "Estimated")
+        case .manual: return String(localized: "Entered manually")
         case .online: return "Open Library"
         }
     }
@@ -529,6 +536,16 @@ enum BookLibrarySort: String, CaseIterable, Identifiable {
     case year = "Yayın yılı (yeni önce)"
     case newest = "Son eklenen"
     var id: String { rawValue }
+    /// Display name; rawValues are persisted in AppStorage and must not change.
+    var title: String {
+        switch self {
+        case .original: return String(localized: "Default")
+        case .title: return String(localized: "Book title")
+        case .author: return String(localized: "Author")
+        case .year: return String(localized: "Publication year (newest first)")
+        case .newest: return String(localized: "Recently added")
+        }
+    }
 
     func sorted(_ books: [ComicBook]) -> [ComicBook] {
         guard self != .original else { return books }
@@ -569,6 +586,14 @@ enum BookMetadataReviewField: String, CaseIterable, Identifiable {
     case publisher = "Yayınevi bilgisi eksik"
     case isbn = "ISBN eksik veya geçersiz"
     var id: String { rawValue }
+    /// Display name; rawValues are kept stable as identifiers.
+    var title: String {
+        switch self {
+        case .author: return String(localized: "Missing author")
+        case .publisher: return String(localized: "Missing publisher")
+        case .isbn: return String(localized: "Missing or invalid ISBN")
+        }
+    }
 
     func needsReview(_ book: ComicBook) -> Bool {
         guard book.contentKind == .book else { return false }
@@ -591,13 +616,12 @@ enum LibraryQuickFilter: String, CaseIterable, Identifiable {
     case favorites = "Favorites"
     var id: String { rawValue }
     func label(forBooks: Bool) -> String {
-        guard forBooks else { return rawValue }
         switch self {
-        case .all: return "Tümü"
-        case .reading: return "Okunuyor"
-        case .toRead: return "Okunacak"
-        case .completed: return "Tamamlandı"
-        case .favorites: return "Favoriler"
+        case .all: return String(localized: "All")
+        case .reading: return String(localized: "Reading")
+        case .toRead: return String(localized: "To Read")
+        case .completed: return String(localized: "Completed")
+        case .favorites: return String(localized: "Favorites")
         }
     }
     func matches(_ book: ComicBook) -> Bool {
@@ -688,6 +712,15 @@ enum BookHubSmartShelf: String, CaseIterable, Identifiable {
     case completedYear = "Bu yıl bitirdiklerim"
     case annotated = "Not aldığım kitaplar"
     var id: String { rawValue }
+    /// Display name; rawValues are kept stable as identifiers.
+    var title: String {
+        switch self {
+        case .unstarted: return String(localized: "Not started")
+        case .paused: return String(localized: "Not opened in a while")
+        case .completedYear: return String(localized: "Finished this year")
+        case .annotated: return String(localized: "Books with notes")
+        }
+    }
 
     func books(from books: [ComicBook], completedIDs: Set<UUID>, annotatedIDs: Set<UUID>, now: Date = .now) -> [ComicBook] {
         let cutoff = now.addingTimeInterval(-30 * 86400)
@@ -732,10 +765,10 @@ struct BookHubExcerpt: Identifiable, Sendable {
     let text: String
     let isHighlight: Bool
 
-    var locationLabel: String { "\(isChapter ? "Bölüm" : "Sayfa") \(page + 1)" }
+    var locationLabel: String { isChapter ? String(localized: "Chapter \(page + 1)") : String(localized: "Page \(page + 1)") }
     static func markdown(_ excerpts: [BookHubExcerpt]) -> String {
-        "# Book Hub — Alıntılar ve Notlar\n\n" + excerpts.map { entry in
-            "## \(entry.title.replacingOccurrences(of: "\n", with: " "))\n\n\(entry.authors.joined(separator: ", ")) · \(entry.locationLabel) · \(entry.isHighlight ? "Alıntı" : "Not")\n\n" + entry.text.components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
+        "# Book Hub — " + String(localized: "Quotes and Notes") + "\n\n" + excerpts.map { entry in
+            "## \(entry.title.replacingOccurrences(of: "\n", with: " "))\n\n\(entry.authors.joined(separator: ", ")) · \(entry.locationLabel) · \(entry.isHighlight ? String(localized: "Quote") : String(localized: "Note"))\n\n" + entry.text.components(separatedBy: .newlines).map { "> " + $0 }.joined(separator: "\n")
         }.joined(separator: "\n\n") + "\n"
     }
 }

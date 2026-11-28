@@ -24,12 +24,12 @@ struct PremiumLibraryHomeView: View {
                             libraryHero
                             GoalCard()
                             if let current = store.recentlyRead.first { ContinueCard(book: current) }
-                            ComicShelf(title: "Recently Added", icon: "sparkles", books: store.recentlyAdded)
-                            ComicShelf(title: "Recently Read", icon: "clock.fill", books: store.recentlyRead)
-                            ComicShelf(title: "Reading", icon: "book.pages", books: store.books(with: .reading))
-                            ComicShelf(title: "To Read", icon: "bookmark.fill", books: store.books(with: .toRead))
-                            ComicShelf(title: "Completed", icon: "checkmark.circle.fill", books: store.books(with: .completed))
-                            ComicShelf(title: "Favorites", icon: "heart.fill", books: store.libraryBooks.filter { $0.favorite })
+                            ComicShelf(title: String(localized: "Recently Added"), icon: "sparkles", books: store.recentlyAdded)
+                            ComicShelf(title: String(localized: "Recently Read"), icon: "clock.fill", books: store.recentlyRead)
+                            ComicShelf(title: String(localized: "Reading"), icon: "book.pages", books: store.books(with: .reading))
+                            ComicShelf(title: String(localized: "To Read"), icon: "bookmark.fill", books: store.books(with: .toRead))
+                            ComicShelf(title: String(localized: "Completed"), icon: "checkmark.circle.fill", books: store.books(with: .completed))
+                            ComicShelf(title: String(localized: "Favorites"), icon: "heart.fill", books: store.libraryBooks.filter { $0.favorite })
                             CharacterPreviewSection(comics: store.libraryBooks)
                         }
                         .padding(.vertical)
@@ -245,14 +245,14 @@ struct CharacterLibraryView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    HStack { filter("All", nil); ForEach(CharacterUniverse.allCases) { filter($0.rawValue, $0) } }.padding(.horizontal)
+                    HStack { filter(String(localized: "All"), nil); ForEach(CharacterUniverse.allCases) { filter($0.localizedName, $0) } }.padding(.horizontal)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: 18)], spacing: 18) {
                         ForEach(profiles) { profile in NavigationLink { CharacterDetailView(profile: profile) } label: { CharacterLargeCard(profile: profile) }.buttonStyle(.plain) }
                     }.padding(.horizontal)
                 }.padding(.vertical)
             }
             .comicHubSurface(when: store.activeReaderProfile == .comics)
-            .navigationTitle("Karakterler")
+            .navigationTitle("Characters")
             .searchable(text: $search, prompt: "Search characters")
         }
     }
@@ -269,7 +269,7 @@ private struct CharacterLargeCard: View {
         ZStack(alignment: .bottomLeading) {
             if let book = firstBook { ComicCover(book: book) } else { RoundedRectangle(cornerRadius: 18).fill(.quaternary) }
             LinearGradient(colors: [.clear, .black.opacity(0.82)], startPoint: .center, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 4) { Text(profile.name).font(.title3.bold()).foregroundStyle(.white); Text("\(profile.universe.rawValue) • \(profile.comicIDs.count) comics").font(.caption).foregroundStyle(.white.opacity(0.8)) }.padding(14)
+            VStack(alignment: .leading, spacing: 4) { Text(profile.name).font(.title3.bold()).foregroundStyle(.white); Text("\(profile.universe.localizedName) • \(profile.comicIDs.count) comics").font(.caption).foregroundStyle(.white.opacity(0.8)) }.padding(14)
         }
         .aspectRatio(2.0 / 3.0, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 18))
@@ -286,7 +286,7 @@ struct CharacterDetailView: View {
             VStack(alignment: .leading, spacing: 22) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(profile.name).font(.largeTitle.bold())
-                    Text("\(profile.universe.rawValue) • \(comics.count) comics • \(completed) completed").foregroundStyle(.secondary)
+                    Text("\(profile.universe.localizedName) • \(comics.count) comics • \(completed) completed").foregroundStyle(.secondary)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 155, maximum: 210), spacing: 18)], spacing: 22) {
                     ForEach(comics) { book in NavigationLink(value: book.id) { PremiumBookCard(book: book, width: nil) }.buttonStyle(.plain) }

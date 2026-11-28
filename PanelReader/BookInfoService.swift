@@ -41,7 +41,7 @@ enum BookInfoService {
             if book.type == .epub {
                 let publication = try EPUBService.open(fileURL)
                 let metadata = publication.metadata
-                return OfflineComicInfo(displayTitle: metadata.title ?? book.title, year: metadata.publicationYear, creators: metadata.authors, publisher: metadata.publisher, pageCount: publication.chapters.count, fileType: "EPUB", detectedText: "", summary: metadata.summary ?? "", confidenceNote: "EPUB paketindeki bilgiler okundu.", languageISO: metadata.language, titleSource: .embedded, authorsSource: .embedded)
+                return OfflineComicInfo(displayTitle: metadata.title ?? book.title, year: metadata.publicationYear, creators: metadata.authors, publisher: metadata.publisher, pageCount: publication.chapters.count, fileType: "EPUB", detectedText: "", summary: metadata.summary ?? "", confidenceNote: String(localized: "Read the details embedded in the EPUB."), languageISO: metadata.language, titleSource: .embedded, authorsSource: .embedded)
             }
             let parsed = parseFilename(book.title)
             let comicInfo = book.type == .pdf ? nil : ComicInfoService.metadata(from: fileURL)
@@ -117,10 +117,10 @@ enum BookInfoService {
 
             let authority: ComicMetadataAuthority = comicInfo == nil ? .inferred : .verified
             let authorityText = book.contentKind == .book
-                ? "Book metadata uses embedded fields, filename and OCR. Inferred fields need review."
+                ? String(localized: "Book metadata uses embedded fields, filename and OCR. Inferred fields need review.")
                 : comicInfo == nil
-                ? "Metadata is inferred from filename, PDF metadata, the bundled local catalog and OCR. Automatic matches can be wrong."
-                : "Verified metadata was read from ComicInfo.xml inside this comic archive. OCR and local-catalog enrichment remain best-effort."
+                ? String(localized: "Metadata is inferred from filename, PDF metadata, the bundled local catalog and OCR. Automatic matches can be wrong.")
+                : String(localized: "Verified metadata was read from ComicInfo.xml inside this comic archive. OCR and local-catalog enrichment remain best-effort.")
 
             return OfflineComicInfo(
                 displayTitle: baseTitle,
@@ -135,7 +135,7 @@ enum BookInfoService {
                 embeddedSubject: embeddedSubject,
                 detectedText: detectedText,
                 summary: resolvedSummary,
-                confidenceNote: "\(authorityText) Everything was processed locally on this device; nothing was sent to the internet.",
+                confidenceNote: String(localized: "\(authorityText) Everything was processed locally on this device; nothing was sent to the internet."),
                 databaseMatch: localMatch?.record,
                 databaseConfidence: localMatch?.confidence,
                 metadataAuthority: authority,
@@ -216,11 +216,11 @@ enum BookInfoService {
 
     private static func makeSummary(title: String, subject: String?, text: [String], creators: [String], publisher: String?, pageCount: Int, isBook: Bool = false) -> String {
         if let subject, subject.count > 20 { return subject }
-        var sentences: [String] = ["\(title) is a \(pageCount)-page \(isBook ? "book" : "comic") file in your local library."]
-        if let publisher { sentences.append("The first pages appear to identify \(publisher) as the publisher/imprint.") }
-        if !creators.isEmpty { sentences.append("Creator names detected in the file include \(creators.prefix(4).joined(separator: ", ")).") }
+        var sentences: [String] = [isBook ? String(localized: "\(title) is a \(pageCount)-page book file in your local library.") : String(localized: "\(title) is a \(pageCount)-page comic file in your local library.")]
+        if let publisher { sentences.append(String(localized: "The first pages appear to identify \(publisher) as the publisher/imprint.")) }
+        if !creators.isEmpty { sentences.append(String(localized: "Creator names detected in the file include \(creators.prefix(4).joined(separator: ", ")).")) }
         let prose = text.filter { $0.count > 45 && $0.count < 220 && !$0.lowercased().contains("copyright") }.prefix(2)
-        if !prose.isEmpty { sentences.append("Early-page text detected by OCR: " + prose.joined(separator: " ")) }
+        if !prose.isEmpty { sentences.append(String(localized: "Early-page text detected by OCR:") + " " + prose.joined(separator: " ")) }
         return sentences.joined(separator: " ")
     }
 
@@ -262,7 +262,7 @@ actor BookMetadataIntelligence {
 
     enum AnalysisError: LocalizedError {
         case busy
-        var errorDescription: String? { "Metadata kuyruğu dolu. Biraz sonra tekrar dene." }
+        var errorDescription: String? { String(localized: "The metadata queue is full. Try again in a moment.") }
     }
 
     func analyze(book: ComicBook, fileURL: URL, force: Bool = false) async throws -> OfflineComicInfo {

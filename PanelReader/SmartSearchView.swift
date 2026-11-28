@@ -29,12 +29,12 @@ struct SmartSearchView: View {
                         emptySearchIntro
                     } else if results.isEmpty {
                         ContentUnavailableView(
-                            "Sonuç bulunamadı",
+                            "No results found",
                             systemImage: "text.magnifyingglass",
                             description: Text(
                                 indexedBooks == 0
-                                ? "Önce kütüphaneyi indeksle; başlık eşleşmeleri dışında sayfa içi metin aranamaz."
-                                : "Farklı bir kelime deneyebilir veya indekslenmemiş kitapları indeksleyebilirsin."
+                                ? String(localized: "Index your library first; without an index only titles can be matched, not page text.")
+                                : String(localized: "Try a different word, or index books that haven't been indexed yet.")
                             )
                         )
                         .padding(.top, 35)
@@ -47,8 +47,8 @@ struct SmartSearchView: View {
             }
             .bookHubSurface(when: isBookProfile)
             .comicHubSurface(when: store.activeReaderProfile == .comics)
-            .navigationTitle("Akıllı Arama")
-            .searchable(text: $query, prompt: isBookProfile ? "Kitap içinde bir kelime veya cümle ara…" : "Joker, Dick Grayson, replik…")
+            .navigationTitle("Smart Search")
+            .searchable(text: $query, prompt: isBookProfile ? String(localized: "Search for a word or phrase in your books…") : String(localized: "Joker, Dick Grayson, a line of dialogue…"))
             .task {
                 await store.loadSmartSearchCacheIfNeeded()
                 await performSearch()
@@ -64,11 +64,11 @@ struct SmartSearchView: View {
                     .environmentObject(store)
                     .preferredColorScheme(.dark)
             }
-            .alert(isBookProfile ? "Bu kitap cihazda değil" : "Bu çizgi roman cihazda değil", isPresented: Binding(
+            .alert(isBookProfile ? String(localized: "This book isn't on this device") : String(localized: "This comic isn't on this device"), isPresented: Binding(
                 get: { unavailableMessage != nil },
                 set: { if !$0 { unavailableMessage = nil } }
             )) {
-                Button("Tamam", role: .cancel) { unavailableMessage = nil }
+                Button("OK", role: .cancel) { unavailableMessage = nil }
             } message: {
                 Text(unavailableMessage ?? "")
             }
@@ -88,15 +88,15 @@ struct SmartSearchView: View {
                 .frame(width: 64, height: 64)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(isBookProfile ? "Kitap içinde arama" : "Offline Smart Search")
+                    Text(isBookProfile ? String(localized: "Search Inside Books") : String(localized: "Offline Smart Search"))
                         .font(.largeTitle.bold())
-                    Text(isBookProfile ? "Kitap metinlerini bu cihazda indeksle; aradığın sayfa veya bölüme doğrudan git." : "Konuşma balonlarını cihaz üzerinde OCR ile indeksle ve doğrudan sayfaya git.")
+                    Text(isBookProfile ? String(localized: "Index book text on this device and jump straight to the page or chapter you need.") : String(localized: "Index speech balloons with on-device OCR and jump straight to the page."))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
             }
 
-            Label("İnternet bağlantısı veya sunucu kullanılmaz.", systemImage: "internaldrive")
+            Label("No internet connection or server is used.", systemImage: "internaldrive")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -115,9 +115,9 @@ struct SmartSearchView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Arama İndeksi")
+                    Text("Search Index")
                         .font(.title2.bold())
-                    Text(isBookProfile ? "\(indexedBooks) kitap • \(indexedPages) sayfa/bölüm aranabilir" : "\(indexedBooks) çizgi roman • \(indexedPages) sayfa aranabilir")
+                    Text(isBookProfile ? String(localized: "\(indexedBooks) books • \(indexedPages) pages/chapters searchable") : String(localized: "\(indexedBooks) comics • \(indexedPages) pages searchable"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -128,7 +128,7 @@ struct SmartSearchView: View {
                     Button {
                         store.startSmartSearchIndexing()
                     } label: {
-                        Label(indexedBooks == 0 ? "Kütüphaneyi İndeksle" : "Eksikleri İndeksle", systemImage: "text.badge.plus")
+                        Label(indexedBooks == 0 ? String(localized: "Index Library") : String(localized: "Index Missing"), systemImage: "text.badge.plus")
                     }
                     .buttonStyle(.borderedProminent)
 
@@ -136,14 +136,14 @@ struct SmartSearchView: View {
                         Button {
                             store.startSmartSearchIndexing(forceAll: true)
                         } label: {
-                            Label("Tümünü Yeniden İndeksle", systemImage: "arrow.clockwise")
+                            Label("Reindex All", systemImage: "arrow.clockwise")
                         }
 
                         if indexedBooks > 0 {
                             Button(role: .destructive) {
                             store.clearProfileSmartSearchIndexes()
                             } label: {
-                                Label("Arama İndeksini Sil", systemImage: "trash")
+                                Label("Delete Search Index", systemImage: "trash")
                             }
                         }
                     } label: {
@@ -154,7 +154,7 @@ struct SmartSearchView: View {
                     Button(role: .destructive) {
                         store.cancelSmartSearchIndexing()
                     } label: {
-                        Label("İptal", systemImage: "xmark.circle")
+                        Label("Cancel", systemImage: "xmark.circle")
                     }
                     .buttonStyle(.bordered)
                 }
@@ -176,9 +176,9 @@ struct SmartSearchView: View {
                         .tint(accentColor)
 
                     HStack {
-                        Text("\(store.books.first { $0.id == progress.bookID }?.type == .epub ? "Bölüm" : "Sayfa") \(progress.page)/\(max(1, progress.totalPages))")
+                        Text("\(store.books.first { $0.id == progress.bookID }?.type == .epub ? String(localized: "Chapter") : String(localized: "Page")) \(progress.page)/\(max(1, progress.totalPages))")
                         Spacer()
-                        Text("%\(Int((progress.overallFraction * 100).rounded()))")
+                        Text(verbatim: "%\(Int((progress.overallFraction * 100).rounded()))")
                     }
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -188,7 +188,7 @@ struct SmartSearchView: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             } else {
-                Text(isBookProfile ? "İndeks yalnızca sen istediğinde oluşturulur. EPUB metni doğrudan, PDF sayfaları OCR ile okunur. Dosyaların değiştirilmez. İşlemler seçili profilin kitaplarıyla sınırlıdır." : "İndeks yalnızca sen istediğinde oluşturulur. OCR metni küçük JSON dosyaları olarak bu cihazda saklanır; PDF/CBZ dosyaların değiştirilmez.")
+                Text(isBookProfile ? String(localized: "The index is only built when you ask. EPUB text is read directly and PDF pages with OCR. Your files are never modified. Actions are limited to the books in the selected profile.") : String(localized: "The index is only built when you ask. OCR text is stored on this device as small JSON files; your PDF/CBZ files are never modified."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -199,23 +199,23 @@ struct SmartSearchView: View {
 
     private var emptySearchIntro: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Neler arayabilirsin?")
+            Text("What can you search for?")
                 .font(.title2.bold())
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 12)], spacing: 12) {
                 if isBookProfile {
-                    example("Kelime", "yolculuk", "text.magnifyingglass")
-                    example("Kavram", "kütüphane", "books.vertical")
+                    example(String(localized: "Word"), String(localized: "journey"), "text.magnifyingglass")
+                    example(String(localized: "Concept"), String(localized: "library"), "books.vertical")
                 } else {
-                    example("Karakter", "Dick Grayson", "person.text.rectangle")
-                    example("Kötü karakter", "Joker", "theatermasks.fill")
-                    example("Replik", "I am vengeance", "quote.bubble.fill")
-                    example("Yer / kavram", "Gotham", "building.2.fill")
+                    example(String(localized: "Character"), "Dick Grayson", "person.text.rectangle")
+                    example(String(localized: "Villain"), "Joker", "theatermasks.fill")
+                    example(String(localized: "Quote"), "I am vengeance", "quote.bubble.fill")
+                    example(String(localized: "Place / concept"), "Gotham", "building.2.fill")
                 }
             }
 
             if indexedBooks == 0 {
-                Label("Başlamak için yukarıdaki “Kütüphaneyi İndeksle” düğmesine bas.", systemImage: "arrow.up")
+                Label("To get started, press the “Index Library” button above.", systemImage: "arrow.up")
                     .font(.subheadline)
                     .foregroundStyle(accentColor)
                     .padding(.top, 5)
@@ -247,11 +247,11 @@ struct SmartSearchView: View {
     private var resultList: some View {
         LazyVStack(spacing: 10) {
             HStack {
-                Text("\(results.count) sonuç")
+                Text("\(results.count) results")
                     .font(.headline)
                 Spacer()
                 if results.count >= 120 {
-                    Text("İlk 120 sonuç gösteriliyor")
+                    Text("Showing the first 120 results")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -277,7 +277,7 @@ struct SmartSearchView: View {
                                     .foregroundStyle(.primary)
                                     .lineLimit(1)
                                 if let page = hit.page {
-                                    Text("• \(store.books.first { $0.id == hit.bookID }?.type == .epub ? "Bölüm" : "Sayfa") \(page + 1)")
+                                    Text("• \(store.books.first { $0.id == hit.bookID }?.type == .epub ? String(localized: "Chapter") : String(localized: "Page")) \(page + 1)")
                                         .font(.caption.bold())
                                         .foregroundStyle(accentColor)
                                 }
@@ -326,7 +326,7 @@ struct SmartSearchView: View {
         guard let book = store.books.first(where: { $0.id == hit.bookID }) else { return }
 
         guard book.fileAvailable else {
-            unavailableMessage = book.contentKind == .book ? "Bu sonuç kayıtlı arama indeksinden geliyor fakat kitap dosyası şu anda bu cihazda değil. Aynı kitabı yeniden içe aktararak kaydına dönebilirsin." : "Bu sonuç kayıtlı OCR indeksinden geliyor fakat çizgi roman dosyası şu anda bu cihazda değil. Aynı çizgi romanı yeniden içe aktarınca sayfaya geri dönebilirsin."
+            unavailableMessage = book.contentKind == .book ? String(localized: "This result comes from the saved search index, but the book file isn't on this device right now. Import the same book again to get back to it.") : String(localized: "This result comes from the saved OCR index, but the comic file isn't on this device right now. Import the same comic again to return to the page.")
             return
         }
 
@@ -348,7 +348,7 @@ struct BookSearchIndexCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label(book.contentKind == .book ? "Kitap içinde arama" : "Offline Smart Search", systemImage: "text.viewfinder")
+                Label(book.contentKind == .book ? String(localized: "Search Inside Books") : String(localized: "Offline Smart Search"), systemImage: "text.viewfinder")
                     .font(.title2.bold())
 
                 Spacer()
@@ -357,14 +357,14 @@ struct BookSearchIndexCard: View {
                     Button(role: .destructive) {
                         store.cancelSmartSearchIndexing()
                     } label: {
-                        Label("İptal", systemImage: "xmark.circle")
+                        Label("Cancel", systemImage: "xmark.circle")
                     }
                     .buttonStyle(.bordered)
                 } else if book.fileAvailable {
                     Button {
                         store.startSmartSearchIndexing(forceAll: true, only: book.id)
                     } label: {
-                        Label(isIndexed ? "Yeniden İndeksle" : "Arama için İndeksle", systemImage: isIndexed ? "arrow.clockwise" : "text.badge.plus")
+                        Label(isIndexed ? String(localized: "Reindex") : String(localized: "Index for Search"), systemImage: isIndexed ? "arrow.clockwise" : "text.badge.plus")
                     }
                     .buttonStyle(.borderedProminent)
                 }
@@ -373,19 +373,19 @@ struct BookSearchIndexCard: View {
             if isCurrentJob, let progress = store.smartSearchProgress {
                 ProgressView(value: progress.totalPages > 0 ? Double(progress.page) / Double(progress.totalPages) : 0)
                     .tint(accentColor)
-                Text(book.type == .epub ? "Bölüm \(progress.page)/\(max(1, progress.totalPages)) metni indeksleniyor…" : "Sayfa \(progress.page)/\(max(1, progress.totalPages)) cihaz üzerinde OCR ile okunuyor…")
+                Text(book.type == .epub ? String(localized: "Indexing text of chapter \(progress.page)/\(max(1, progress.totalPages))…") : String(localized: "Reading page \(progress.page)/\(max(1, progress.totalPages)) with on-device OCR…"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else if isIndexed {
-                Label(book.contentKind == .book ? "Bu kitabın metinleri arama için hazır." : "Bu çizgi romanın konuşma balonları ve metinleri arama için hazır.", systemImage: "checkmark.circle.fill")
+                Label(book.contentKind == .book ? String(localized: "This book's text is ready to search.") : String(localized: "This comic's speech balloons and text are ready to search."), systemImage: "checkmark.circle.fill")
                     .font(.subheadline)
                     .foregroundStyle(.green)
             } else if book.fileAvailable {
-                Text(book.contentKind == .book ? "İndeksledikten sonra kitabın içindeki isim ve kelimeleri internetsiz arayabilirsin." : "İndeksledikten sonra bu çizgi romanın içindeki isim, kelime ve replikleri internetsiz arayabilirsin.")
+                Text(book.contentKind == .book ? String(localized: "After indexing, you can search names and words inside this book without internet.") : String(localized: "After indexing, you can search names, words and lines inside this comic without internet."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } else {
-                Text("Dosya cihazda olmadığı için yeniden OCR indekslemesi yapılamaz. Varsa daha önce oluşturulmuş indeks korunur.")
+                Text("The file isn't on this device, so it can't be re-indexed with OCR. Any existing index is kept.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

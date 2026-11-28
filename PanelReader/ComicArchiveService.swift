@@ -13,13 +13,13 @@ enum ComicArchiveError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsupported(let ext):
-            return "Unsupported comic archive: \(ext.uppercased())."
+            return String(localized: "Unsupported comic archive: \(ext.uppercased()).")
         case .noReadablePages:
-            return "The archive contains no readable comic pages."
+            return String(localized: "The archive contains no readable comic pages.")
         case .encryptedArchive:
-            return "Password-protected archives are not supported yet."
+            return String(localized: "Password-protected archives are not supported yet.")
         case .comicInfoUnreadable:
-            return "ComicInfo.xml could not be read."
+            return String(localized: "ComicInfo.xml could not be read.")
         case .archiveFailure(let message):
             return message
         }
@@ -121,7 +121,7 @@ enum ComicArchiveService {
         operation: (OpaquePointer) throws -> T
     ) throws -> T {
         guard let archive = archive_read_new() else {
-            throw ComicArchiveError.archiveFailure("Could not initialize the archive reader.")
+            throw ComicArchiveError.archiveFailure(String(localized: "Could not initialize the archive reader."))
         }
         defer { archive_read_free(archive) }
 
@@ -157,7 +157,7 @@ enum ComicArchiveService {
         if let cMessage = archive_error_string(archive) {
             message = String(cString: cMessage)
         } else {
-            message = "The comic archive could not be read."
+            message = String(localized: "The comic archive could not be read.")
         }
 
         let lower = message.lowercased()
@@ -204,7 +204,7 @@ struct ComicRepairPreview: Sendable {
 enum ComicRepairService {
     static func inspectPDF(_ url: URL) throws -> ComicRepairPreview {
         guard let document = PDFDocument(url: url) else {
-            throw ComicArchiveError.archiveFailure("PDF could not be opened.")
+            throw ComicArchiveError.archiveFailure(String(localized: "PDF could not be opened."))
         }
 
         var blanks: [Int] = []
@@ -236,7 +236,7 @@ enum ComicRepairService {
         bottomCrop: Double
     ) throws {
         guard let document = PDFDocument(url: source) else {
-            throw ComicArchiveError.archiveFailure("PDF could not be opened.")
+            throw ComicArchiveError.archiveFailure(String(localized: "PDF could not be opened."))
         }
 
         var entries: [(String, Data)] = []
@@ -438,19 +438,19 @@ extension ComicArchiveService {
         )
 
         guard let archive = archive_write_new() else {
-            throw ComicArchiveError.archiveFailure("Could not initialize archive writer.")
+            throw ComicArchiveError.archiveFailure(String(localized: "Could not initialize archive writer."))
         }
         defer { archive_write_free(archive) }
 
         guard archive_write_set_format_zip(archive) == ARCHIVE_OK else {
-            throw ComicArchiveError.archiveFailure("Could not configure ZIP writer.")
+            throw ComicArchiveError.archiveFailure(String(localized: "Could not configure ZIP writer."))
         }
 
         let openStatus = outputURL.path.withCString {
             archive_write_open_filename(archive, $0)
         }
         guard openStatus == ARCHIVE_OK else {
-            throw ComicArchiveError.archiveFailure("Could not create CBZ file.")
+            throw ComicArchiveError.archiveFailure(String(localized: "Could not create CBZ file."))
         }
         defer { archive_write_close(archive) }
 
@@ -466,14 +466,14 @@ extension ComicArchiveService {
             archive_entry_set_perm(entry, 0o644)
 
             guard archive_write_header(archive, entry) == ARCHIVE_OK else {
-                throw ComicArchiveError.archiveFailure("Could not write CBZ entry \(name).")
+                throw ComicArchiveError.archiveFailure(String(localized: "Could not write CBZ entry \(name)."))
             }
 
             let written = data.withUnsafeBytes { raw -> Int in
                 Int(archive_write_data(archive, raw.baseAddress, raw.count))
             }
             guard written >= 0 else {
-                throw ComicArchiveError.archiveFailure("Could not write CBZ page \(name).")
+                throw ComicArchiveError.archiveFailure(String(localized: "Could not write CBZ page \(name)."))
             }
         }
     }
